@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="0xr1ck0m3nd3r chip logo">
+  <rect width="200" height="200" rx="28" fill="#0f161d"/>
+  <rect x="1.5" y="1.5" width="197" height="197" rx="27" fill="none" stroke="#2c3b49" stroke-width="3"/>
+  <g transform="translate(20 20) scale(.8)">
+    <rect x="50" y="50" width="100" height="100" fill="none" stroke="#e6ecf1" stroke-width="9"/>
+    <path d="M30 70H50M30 90H50M30 110H50M30 130H50M150 70H170M150 90H170M150 110H170M150 130H170M70 30V50M90 30V50M110 30V50M130 30V50M70 150V170M90 150V170M110 150V170M130 150V170"
+          stroke="#22d3ee" stroke-width="8" fill="none"/>
+    <rect x="58" y="58" width="8" height="8" fill="#22d3ee"/>
+    <rect x="69.7" y="86.5" width="19.8" height="27" fill="none" stroke="#e6ecf1" stroke-width="8"/>
+    <path d="M104.8 86.5L126.4 113.5M126.4 86.5L104.8 113.5" stroke="#22d3ee" stroke-width="8" fill="none"/>
+  </g>
+</svg>

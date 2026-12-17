@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline Chef</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Crect%20x='16'%20y='34'%20width='168'%20height='132'%20fill='none'%20stroke='%23e6ecf1'%20stroke-width='7'/%3E%3Cpath%20d='M16%2062H184'%20stroke='%23e6ecf1'%20stroke-width='5'/%3E%3Crect%20x='28'%20y='44'%20width='9'%20height='9'%20fill='%2322d3ee'/%3E%3Crect%20x='43'%20y='44'%20width='9'%20height='9'%20fill='%23e6ecf1'%20opacity='.5'/%3E%3Crect%20x='58'%20y='44'%20width='9'%20height='9'%20fill='%23e6ecf1'%20opacity='.5'/%3E%3Cpath%20d='M44%20100L62%20114L44%20128'%20fill='none'%20stroke='%2322d3ee'%20stroke-width='7'/%3E%3Crect%20x='78.4'%20y='102'%20width='17.6'%20height='24'%20fill='none'%20stroke='%23e6ecf1'%20stroke-width='6'/%3E%3Cpath%20d='M109.6%20102L128.8%20126M128.8%20102L109.6%20126'%20stroke='%2322d3ee'%20stroke-width='6'%20fill='none'/%3E%3Crect%20x='142'%20y='100'%20width='14'%20height='28'%20fill='%2322d3ee'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f2f4f6;--pan:#fff;--ink:#16212c;--mut:#566574;--line:#d5dce3;--acc:#1b5cc4;--err:#b3341f;color-scheme:light;
+--accb:color-mix(in srgb,var(--acc) 14%,var(--pan));--field:color-mix(in srgb,var(--ink) 4%,var(--pan))}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#0f161d;--pan:#18222c;--ink:#e6ecf1;--mut:#9aabb9;--line:#2c3b49;--acc:#6aa5ff;--err:#ff8a73;color-scheme:dark}}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f161d;--pan:#18222c;--ink:#e6ecf1;--mut:#9aabb9;--line:#2c3b49;--acc:#6aa5ff;--err:#ff8a73}
+:root[data-theme="paper"]{color-scheme:light;--bg:#f2f4f7;--pan:#fff;--ink:#18263b;--mut:#5d6c82;--line:#d6dce5;--acc:#2b4a8b;--err:#b83a3a}
+:root[data-theme="paperdark"]{color-scheme:dark;--bg:#131923;--pan:#1b2330;--ink:#e7ecf3;--mut:#93a1b5;--line:#2c3647;--acc:#8fb0f0;--err:#e27a7a}
+:root[data-theme="frost"]{color-scheme:light;--bg:#eef6f9;--pan:#fff;--ink:#0f2a3d;--mut:#53697a;--line:#cfe0e8;--acc:#0a7ea4;--err:#c0392b}
+:root[data-theme="soc"]{color-scheme:dark;--bg:#0b1426;--pan:#111827;--ink:#f9fafb;--mut:#94a3b8;--line:rgba(0,255,204,.14);--acc:#00ffcc;--err:#f87171}
+:root[data-theme="htb"]{color-scheme:dark;--bg:#121212;--pan:#1e1e1e;--ink:#f9fafb;--mut:#9ca3af;--line:rgba(159,239,0,.14);--acc:#9fef00;--err:#ff6b6b}
+:root[data-theme="neon"]{color-scheme:dark;--bg:#09040f;--pan:#140a26;--ink:#efe3ff;--mut:#a999cc;--line:#3b2468;--acc:#b57cff;--err:#ff7a9c}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--pan)}
+header h1{font-size:16px;margin:0;font-weight:650}
+header .sp{flex:1}
+header small{color:var(--mut)}
+.logo{flex:none}.logo .si{stroke:var(--ink);fill:none}.logo .sa{stroke:var(--acc);fill:none}.logo .sf{fill:var(--ink)}.logo .fa{fill:var(--acc)}
+.sig{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--acc);background:var(--accb);padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+footer{padding:6px 16px;border-top:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:12px;display:flex;justify-content:space-between;gap:12px}
+footer b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--acc);font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:250px 330px 1fr;gap:0}
+section{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--pan)}
+section:last-child{border-right:0;background:var(--bg)}
+.hd{padding:10px 12px;font-weight:600;display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line)}
+.hd .sp{flex:1}
+.body{overflow:auto;flex:1;padding:8px}
+input,select,textarea,button{font:inherit;color:inherit}
+input[type=text],input[type=number],input[type=search],select{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 8px;min-width:0;width:100%}
+button{background:var(--field);border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.cat{margin:10px 4px 4px;color:var(--mut);font-size:12px;font-weight:600}
+.op{display:block;width:100%;text-align:left;border:0;background:none;padding:5px 8px;border-radius:5px}
+.op:hover{background:var(--accb)}
+.step{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;background:var(--field)}
+.step.off{opacity:.5}
+.step.err{border-color:var(--err)}
+.step.drag{outline:2px dashed var(--acc)}
+.sh{display:flex;align-items:center;gap:4px;padding:6px 8px;cursor:grab}
+.sh b{flex:1;font-weight:600}
+.sh button{padding:1px 7px;border-color:transparent;background:none}
+.args{padding:0 8px 8px;display:grid;gap:6px}
+.args label{display:grid;gap:2px;font-size:12px;color:var(--mut)}
+.emsg{color:var(--err);font-size:12px;padding:0 8px 8px}
+.empty{color:var(--mut);padding:16px 8px}
+.io{flex:1;display:flex;flex-direction:column;min-height:0;padding:10px;gap:10px}
+.box{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--pan);border:1px solid var(--line);border-radius:8px}
+.box .hd{padding:6px 10px}
+textarea{flex:1;border:0;resize:none;padding:10px;background:transparent;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:0;width:100%;white-space:pre-wrap;word-break:break-all}
+.stat{color:var(--mut);font-weight:400;font-size:12px}
+.tb{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media (max-width:900px){main{grid-template-columns:1fr;grid-auto-rows:minmax(300px,auto);overflow:auto}section{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+<svg class="logo" viewBox="0 0 200 200" width="30" height="30" role="img" aria-label="0xr1ck0m3nd3r terminal logo">
+    <rect x="16" y="34" width="168" height="132" fill="none" class="si" stroke-width="7"/><path d="M16 62H184" class="si" stroke-width="5"/><rect x="28" y="44" width="9" height="9" class="fa"/><rect x="43" y="44" width="9" height="9" class="sf" opacity=".5"/><rect x="58" y="44" width="9" height="9" class="sf" opacity=".5"/><path d="M44 100L62 114L44 128" fill="none" class="sa" stroke-width="7"/><rect x="78.4" y="102" width="17.6" height="24" fill="none" class="si" stroke-width="6"/><path d="M109.6 102L128.8 126M128.8 102L109.6 126" class="sa" stroke-width="6" fill="none"/><rect x="142" y="100" width="14" height="28" class="fa"/>
+  </svg>
+  <h1>Offline Chef</h1><small>Runs entirely in your browser. No network, no dependencies.</small>
+  <span class="sig" title="Built by 0xr1ck0m3nd3r">0xr1ck0m3nd3r</span>
+  <span class="sp"></span>
+  <label class="tb">Theme
+    <select id="theme" style="width:auto">
+      <option value="">Default (follow system)</option><option>light</option><option>dark</option><option>paper</option><option>paperdark</option><option>frost</option><option>soc</option><option>htb</option><option>neon</option>
+    </select>
+  </label>
+  <label class="tb"><input type="checkbox" id="auto" checked> Bake automatically</label>
+  <button class="pri" id="bake">Bake</button>
+</header>
+<main>
+  <section aria-label="Operations">
+    <div class="hd"><input type="search" id="q" placeholder="Search operations"></div>
+    <div class="body" id="ops"></div>
+  </section>
+  <section aria-label="Recipe">
+    <div class="hd">Recipe <span class="sp"></span>
+      <button id="save" title="Download recipe as JSON">Save</button>
+      <button id="load" title="Load recipe JSON">Load</button>
+      <button id="clr">Clear</button>
+      <input type="file" id="rf" accept=".json" hidden>
+    </div>
+    <div class="body" id="recipe"></div>
+  </section>
+  <section aria-label="Input and output">
+    <div class="io">
+      <div class="box">
+        <div class="hd">Input <span class="stat" id="istat"></span><span class="sp"></span>
+          <button id="open">Open file</button><button id="iclr">Clear</button><input type="file" id="inf" hidden></div>
+        <textarea id="in" spellcheck="false" placeholder="Paste or type data here"></textarea>
+      </div>
+      <div class="box">
+        <div class="hd">Output <span class="stat" id="ostat"></span><span class="sp"></span>
+          <button id="copy">Copy</button><button id="swap">Use as input</button><button id="dl">Download</button></div>
+        <textarea id="out" spellcheck="false" readonly></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span>Offline Chef: everything stays on this device</span><span>Built by <b>0xr1ck0m3nd3r</b></span></footer>
+<script>
+"use strict";
+const enc=new TextEncoder();
+const toBytes=s=>{let ok=true;for(let i=0;i<s.length;i++)if(s.charCodeAt(i)>255){ok=false;break}
+  if(ok&&/[\x80-\xff]/.test(s))return Uint8Array.from(s,c=>c.charCodeAt(0));return enc.encode(s)};
+const fromBytes=b=>{try{return new TextDecoder("utf-8",{fatal:true}).decode(b)}catch{let s="";for(const x of b)s+=String.fromCharCode(x);return s}};
+const hex=(b,d="")=>[...b].map(x=>x.toString(16).padStart(2,"0")).join(d);
+const DELIM={"Space":" ","None":"","Comma":",","0x":"0x","Colon":":","Newline":"\n"};
+function md5(b){const K=[],S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+ for(let i=0;i<64;i++)K[i]=Math.floor(Math.abs(Math.sin(i+1))*4294967296)>>>0;
+ let a0=0x67452301,b0=0xefcdab89,c0=0x98badcfe,d0=0x10325476;const l=b.length,n=((l+8>>6)+1)*16,w=new Uint32Array(n);
+ for(let i=0;i<l;i++)w[i>>2]|=b[i]<<((i%4)*8);w[l>>2]|=0x80<<((l%4)*8);w[n-2]=(l*8)>>>0;w[n-1]=Math.floor(l*8/4294967296);
+ for(let o=0;o<n;o+=16){let A=a0,B=b0,C=c0,D=d0;
+  for(let i=0;i<64;i++){let F,g;
+   if(i<16){F=(B&C)|(~B&D);g=i}else if(i<32){F=(D&B)|(~D&C);g=(5*i+1)%16}else if(i<48){F=B^C^D;g=(3*i+5)%16}else{F=C^(B|~D);g=(7*i)%16}
+   F=(F+A+K[i]+w[o+g])>>>0;A=D;D=C;C=B;const s=S[(i>>4)*4+(i%4)];B=(B+((F<<s)|(F>>>(32-s))))>>>0}
+  a0=(a0+A)>>>0;b0=(b0+B)>>>0;c0=(c0+C)>>>0;d0=(d0+D)>>>0}
+ return [a0,b0,c0,d0].map(v=>hex([v&255,v>>>8&255,v>>>16&255,v>>>24&255])).join("")}
+const sha=async(alg,s)=>{if(!crypto.subtle)throw Error("Web Crypto is unavailable in this context");return hex(new Uint8Array(await crypto.subtle.digest(alg,toBytes(s))))};
+const rot=(s,n)=>s.replace(/[a-z]/gi,c=>{const b=c<"a"?65:97;return String.fromCharCode((c.charCodeAt(0)-b+n%26+26)%26+b)});
+const lines=(s,f)=>f(s.split(/\r?\n/)).join("\n");
+const uniq=m=>s=>{const r=s.match(m)||[];return [...new Set(r)].join("\n")};
+const MORSE={a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----."};
+const UNM=Object.fromEntries(Object.entries(MORSE).map(([k,v])=>[v,k]));
+const HEXD=Object.keys(DELIM);
+const OPS=[
+ {c:"Encoding",n:"To Base64",a:[{n:"URL-safe",t:"sel",o:["No","Yes"]}],r:(s,a)=>{let x=btoa([...toBytes(s)].map(c=>String.fromCharCode(c)).join(""));return a[0]=="Yes"?x.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""):x}},
+ {c:"Encoding",n:"From Base64",r:s=>{s=s.trim().replace(/-/g,"+").replace(/_/g,"/").replace(/\s/g,"");while(s.length%4)s+="=";return fromBytes(Uint8Array.from(atob(s),c=>c.charCodeAt(0)))}},
+ {c:"Encoding",n:"To Hex",a:[{n:"Delimiter",t:"sel",o:HEXD}],r:(s,a)=>hex(toBytes(s),DELIM[a[0]])},
+ {c:"Encoding",n:"From Hex",r:s=>{const h=s.replace(/0x|\\x/g,"").replace(/[^0-9a-f]/gi,"");if(h.length%2)throw Error("Odd number of hex digits");return fromBytes(Uint8Array.from(h.match(/../g)||[],x=>parseInt(x,16)))}},
+ {c:"Encoding",n:"To Binary",r:s=>[...toBytes(s)].map(x=>x.toString(2).padStart(8,"0")).join(" ")},
+ {c:"Encoding",n:"From Binary",r:s=>fromBytes(Uint8Array.from(s.replace(/[^01]/g,"").match(/.{1,8}/g)||[],x=>parseInt(x,2)))},
+ {c:"Encoding",n:"To Decimal",r:s=>[...toBytes(s)].join(" ")},
+ {c:"Encoding",n:"From Decimal",r:s=>fromBytes(Uint8Array.from(s.match(/\d+/g)||[],Number))},
+ {c:"Encoding",n:"URL Encode",a:[{n:"Encode everything",t:"sel",o:["No","Yes"]}],r:(s,a)=>a[0]=="Yes"?[...toBytes(s)].map(x=>"%"+x.toString(16).padStart(2,"0")).join(""):encodeURIComponent(s)},
+ {c:"Encoding",n:"URL Decode",r:s=>decodeURIComponent(s.replace(/\+/g," "))},
+ {c:"Encoding",n:"HTML Entities Encode",r:s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";")},
+ {c:"Encoding",n:"HTML Entities Decode",r:s=>{const t=document.createElement("textarea");t.innerHTML=s;return t.value}},
+ {c:"Encoding",n:"To Morse Code",r:s=>[...s.toLowerCase()].map(c=>c==" "?"/":MORSE[c]||"").filter(Boolean).join(" ")},
+ {c:"Encoding",n:"From Morse Code",r:s=>s.trim().split(/\s+/).map(c=>c=="/"?" ":UNM[c]||"?").join("")},
+ {c:"Encoding",n:"Unicode Escape",r:s=>[...s].map(c=>c.charCodeAt(0)>126?"\\u"+c.charCodeAt(0).toString(16).padStart(4,"0"):c).join("")},
+ {c:"Encoding",n:"Unicode Unescape",r:s=>s.replace(/\\u([0-9a-f]{4})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)))},
+ {c:"Ciphers",n:"ROT13",r:s=>rot(s,13)},
+ {c:"Ciphers",n:"ROT47",r:s=>s.replace(/[!-~]/g,c=>String.fromCharCode((c.charCodeAt(0)-33+47)%94+33))},
+ {c:"Ciphers",n:"Caesar Shift",a:[{n:"Shift",t:"num",d:3}],r:(s,a)=>rot(s,+a[0])},
+ {c:"Ciphers",n:"Atbash",r:s=>s.replace(/[a-z]/gi,c=>{const b=c<"a"?65:97;return String.fromCharCode(b+25-(c.charCodeAt(0)-b))})},
+ {c:"Ciphers",n:"Vigenère",a:[{n:"Key (letters)",t:"text",d:"KEY"},{n:"Mode",t:"sel",o:["Encrypt","Decrypt"]}],r:(s,a)=>{const k=a[0].toLowerCase().replace(/[^a-z]/g,"");if(!k)throw Error("Key is empty");let j=0;return s.replace(/[a-z]/gi,c=>{const b=c<"a"?65:97,sh=k.charCodeAt(j++%k.length)-97;return String.fromCharCode((c.charCodeAt(0)-b+(a[1]=="Encrypt"?sh:26-sh))%26+b)})}},
+ {c:"Ciphers",n:"XOR",a:[{n:"Key",t:"text",d:"key"},{n:"Key format",t:"sel",o:["Text","Hex"]}],r:(s,a)=>{const k=a[1]=="Hex"?Uint8Array.from(a[0].replace(/\s/g,"").match(/../g)||[],x=>parseInt(x,16)):enc.encode(a[0]);if(!k.length)throw Error("Key is empty");return fromBytes(toBytes(s).map((x,i)=>x^k[i%k.length]))}},
+ {c:"Hashing",n:"MD5",r:s=>md5(toBytes(s))},
+ {c:"Hashing",n:"SHA-1",r:s=>sha("SHA-1",s)},
+ {c:"Hashing",n:"SHA-256",r:s=>sha("SHA-256",s)},
+ {c:"Hashing",n:"SHA-512",r:s=>sha("SHA-512",s)},
+ {c:"Hashing",n:"Shannon Entropy",r:s=>{const b=toBytes(s),f=new Array(256).fill(0);b.forEach(x=>f[x]++);let e=0;f.forEach(c=>{if(c){const p=c/b.length;e-=p*Math.log2(p)}});return e.toFixed(4)+" bits per byte ("+b.length+" bytes)"}},
+ {c:"Extract",n:"Extract IPv4 addresses",r:uniq(/\b(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)\b/g)},
+ {c:"Extract",n:"Extract URLs",r:uniq(/\b[a-z][a-z0-9+.-]*:\/\/[^\s"'<>]+/gi)},
+ {c:"Extract",n:"Extract email addresses",r:uniq(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g)},
+ {c:"Extract",n:"Extract domains",r:uniq(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b/gi)},
+ {c:"Extract",n:"Extract hashes (MD5/SHA)",r:uniq(/\b(?:[a-f0-9]{32}|[a-f0-9]{40}|[a-f0-9]{64})\b/gi)},
+ {c:"Extract",n:"Defang URLs and IPs",r:s=>s.replace(/https?/gi,m=>m.replace(/t/i,x=>x=="t"?"x":"X")).replace(/\./g,"[.]")},
+ {c:"Extract",n:"Refang URLs and IPs",r:s=>s.replace(/\[\.\]/g,".").replace(/hxxp/gi,m=>m.replace(/xx/i,x=>x=="xx"?"tt":"TT"))},
+ {c:"Text",n:"Find / Replace",a:[{n:"Find (regex)",t:"text",d:""},{n:"Replace with",t:"text",d:""},{n:"Flags",t:"text",d:"g"}],r:(s,a)=>a[0]?s.replace(new RegExp(a[0],a[2]),a[1]):s},
+ {c:"Text",n:"To Upper case",r:s=>s.toUpperCase()},
+ {c:"Text",n:"To Lower case",r:s=>s.toLowerCase()},
+ {c:"Text",n:"Reverse",r:s=>[...s].reverse().join("")},
+ {c:"Text",n:"Remove whitespace",r:s=>s.replace(/\s+/g,"")},
+ {c:"Text",n:"Trim lines",r:s=>lines(s,l=>l.map(x=>x.trim()))},
+ {c:"Text",n:"Sort lines",a:[{n:"Order",t:"sel",o:["A to Z","Z to A"]}],r:(s,a)=>lines(s,l=>l.sort().concat().sort((x,y)=>a[0]=="A to Z"?(x<y?-1:x>y?1:0):(x<y?1:x>y?-1:0)))},
+ {c:"Text",n:"Unique lines",r:s=>lines(s,l=>[...new Set(l)])},
+ {c:"Text",n:"Count",r:s=>"Characters: "+[...s].length+"\nWords: "+(s.trim()?s.trim().split(/\s+/).length:0)+"\nLines: "+s.split(/\r?\n/).length},
+ {c:"Data",n:"JSON Beautify",r:s=>JSON.stringify(JSON.parse(s),null,2)},
+ {c:"Data",n:"JSON Minify",r:s=>JSON.stringify(JSON.parse(s))},
+ {c:"Data",n:"JWT Decode",r:s=>{const p=s.trim().split(".");if(p.length<2)throw Error("Not a JWT");const d=x=>{x=x.replace(/-/g,"+").replace(/_/g,"/");while(x.length%4)x+="=";return fromBytes(Uint8Array.from(atob(x),c=>c.charCodeAt(0)))};
+   const j=x=>{try{return JSON.stringify(JSON.parse(d(x)),null,2)}catch{return d(x)}};return "Header:\n"+j(p[0])+"\n\nPayload:\n"+j(p[1])}},
+ {c:"Data",n:"Unix time to date",a:[{n:"Unit",t:"sel",o:["Seconds","Milliseconds"]}],r:(s,a)=>lines(s,l=>l.filter(x=>x.trim()).map(x=>{const d=new Date(+x*(a[0]=="Seconds"?1000:1));if(isNaN(d))throw Error("Invalid timestamp: "+x);return d.toISOString()}))},
+ {c:"Data",n:"Date to Unix time",r:s=>lines(s,l=>l.filter(x=>x.trim()).map(x=>{const t=Date.parse(x);if(isNaN(t))throw Error("Invalid date: "+x);return Math.floor(t/1000)}))},
+ {c:"Data",n:"Swap endianness (hex)",r:s=>{const h=s.replace(/[^0-9a-f]/gi,"");return (h.match(/../g)||[]).reverse().join("")}},
+];
+const $=id=>document.getElementById(id);
+let recipe=[],timer=null,gen=0;
+try{recipe=JSON.parse(localStorage.getItem("offlineChefRecipe")||"[]").filter(s=>OPS.some(o=>o.n==s.n))}catch{}
+function renderOps(){const q=$("q").value.toLowerCase(),box=$("ops");box.textContent="";let cat="";
+ OPS.filter(o=>o.n.toLowerCase().includes(q)||o.c.toLowerCase().includes(q)).forEach(o=>{
+  if(o.c!=cat){cat=o.c;const d=document.createElement("div");d.className="cat";d.textContent=cat;box.append(d)}
+  const b=document.createElement("button");b.className="op";b.textContent=o.n;b.title="Click to add to recipe";b.onclick=()=>addStep(o);box.append(b)})}
+function addStep(o){recipe.push({n:o.n,on:true,a:(o.a||[]).map(x=>x.t=="sel"?x.o[0]:x.d)});renderRecipe();schedule()}
+let dragI=null;
+function renderRecipe(){const box=$("recipe");box.textContent="";
+ if(!recipe.length){const e=document.createElement("div");e.className="empty";e.textContent="Add operations from the list. They run top to bottom, and each one receives the previous output.";box.append(e)}
+ recipe.forEach((s,i)=>{const o=OPS.find(x=>x.n==s.n),el=document.createElement("div");el.className="step"+(s.on?"":" off")+(s.err?" err":"");el.draggable=true;
+  el.ondragstart=e=>{dragI=i;e.dataTransfer.effectAllowed="move"};el.ondragover=e=>{e.preventDefault();el.classList.add("drag")};el.ondragleave=()=>el.classList.remove("drag");
+  el.ondrop=e=>{e.preventDefault();if(dragI===null||dragI==i)return;const [m]=recipe.splice(dragI,1);recipe.splice(i,0,m);dragI=null;renderRecipe();schedule()};
+  const h=document.createElement("div");h.className="sh";
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=s.on;cb.title="Enable step";cb.onchange=()=>{s.on=cb.checked;renderRecipe();schedule()};
+  const t=document.createElement("b");t.textContent=s.n;
+  const mk=(txt,ttl,fn)=>{const b=document.createElement("button");b.textContent=txt;b.title=ttl;b.setAttribute("aria-label",ttl);b.onclick=fn;return b};
+  h.append(cb,t,mk("↑","Move up",()=>{if(i){[recipe[i-1],recipe[i]]=[recipe[i],recipe[i-1]];renderRecipe();schedule()}}),
+   mk("↓","Move down",()=>{if(i<recipe.length-1){[recipe[i+1],recipe[i]]=[recipe[i],recipe[i+1]];renderRecipe();schedule()}}),
+   mk("✕","Remove step",()=>{recipe.splice(i,1);renderRecipe();schedule()}));
+  el.append(h);
+  if(o.a){const ad=document.createElement("div");ad.className="args";o.a.forEach((a,j)=>{const l=document.createElement("label");l.append(a.n);let f;
+    if(a.t=="sel"){f=document.createElement("select");a.o.forEach(v=>{const op=document.createElement("option");op.textContent=v;f.append(op)})}
+    else{f=document.createElement("input");f.type=a.t=="num"?"number":"text"}
+    f.value=s.a[j]??"";f.oninput=()=>{s.a[j]=f.value;schedule()};f.onchange=f.oninput;l.append(f);ad.append(l)});el.append(ad)}
+  if(s.err){const m=document.createElement("div");m.className="emsg";m.textContent=s.err;el.append(m)}
+  box.append(el)})}
+function schedule(){try{localStorage.setItem("offlineChefRecipe",JSON.stringify(recipe.map(({n,on,a})=>({n,on,a}))))}catch{}
+ if($("auto").checked){clearTimeout(timer);timer=setTimeout(bake,150)}}
+async function bake(){const my=++gen,t0=performance.now();let d=$("in").value,failed=false;
+ for(const s of recipe){delete s.err;if(!s.on||failed)continue;
+  try{d=await OPS.find(o=>o.n==s.n).r(d,s.a)}catch(e){s.err=e.message||String(e);failed=true}}
+ if(my!=gen)return;
+ $("out").value=failed?"":d;
+ $("istat").textContent=$("in").value.length+" chars";
+ $("ostat").textContent=failed?"Stopped at the step marked in red":d.length+" chars, "+Math.round(performance.now()-t0)+" ms";
+ const sc=$("recipe").scrollTop;renderRecipe();$("recipe").scrollTop=sc}
+$("q").oninput=renderOps;
+$("in").oninput=schedule;
+$("auto").onchange=()=>{if($("auto").checked)bake()};
+$("bake").onclick=bake;
+$("clr").onclick=()=>{recipe=[];renderRecipe();schedule();bake()};
+$("iclr").onclick=()=>{$("in").value="";bake()};
+$("swap").onclick=()=>{$("in").value=$("out").value;bake()};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("out").value)}catch{$("out").select();document.execCommand("copy")}$("ostat").textContent="Copied"};
+const save=(name,text,type)=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$("dl").onclick=()=>save("output.txt",$("out").value,"text/plain");
+$("save").onclick=()=>save("recipe.json",JSON.stringify(recipe.map(({n,on,a})=>({n,on,a})),null,2),"application/json");
+$("load").onclick=()=>$("rf").click();
+$("rf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const r=JSON.parse(await f.text());recipe=r.filter(s=>OPS.some(o=>o.n==s.n));renderRecipe();schedule();bake()}catch{$("ostat").textContent="That file is not a valid recipe"}e.target.value=""};
+$("open").onclick=()=>$("inf").click();
+$("inf").onchange=async e=>{const f=e.target.files[0];if(!f)return;const b=new Uint8Array(await f.arrayBuffer());let s="";for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));$("in").value=fromBytes(b);bake();e.target.value=""};
+function setTheme(t){if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;$("theme").value=t||""}
+try{setTheme(localStorage.getItem("offlineChefTheme")||"")}catch{}
+$("theme").onchange=e=>{setTheme(e.target.value);try{localStorage.setItem("offlineChefTheme",e.target.value)}catch{}};
+renderOps();renderRecipe();bake();
+</script>
+</body>
+</html>

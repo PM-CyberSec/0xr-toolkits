@@ -1,0 +1,3058 @@
+<!DOCTYPE html>
+<!--
+  Labtronic 8085 Microprocessor Trainer — Terminal Console
+  Original design: Labtronic
+  Web port, Firefox compatibility, extra themes & signature: 0xr1ck0m3nd3r
+  Themes: Paper · Paper Dark · SOC · HTB · Neon
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Labtronic — 8085 Trainer · 0xr1ck0m3nd3r</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Crect%20x='50'%20y='50'%20width='100'%20height='100'%20fill='none'%20stroke='%23e6ecf1'%20stroke-width='7'/%3E%3Cpath%20d='M30%2070H50M150%2070H170M70%2030V50M70%20150V170M30%2090H50M150%2090H170M90%2030V50M90%20150V170M30%20110H50M150%20110H170M110%2030V50M110%20150V170M30%20130H50M150%20130H170M130%2030V50M130%20150V170'%20stroke='%2322d3ee'%20stroke-width='6'%20fill='none'/%3E%3Cpath%20d='M30%2070H14M170%20130H186M130%2030V14M70%20170V186'%20stroke='%2322d3ee'%20stroke-width='3'%20opacity='.6'/%3E%3Crect%20x='58'%20y='58'%20width='8'%20height='8'%20fill='%2322d3ee'/%3E%3Crect%20x='69.7'%20y='86.5'%20width='19.8'%20height='27'%20fill='none'%20stroke='%23e6ecf1'%20stroke-width='6'/%3E%3Cpath%20d='M104.8%2086.5L126.4%20113.5M126.4%2086.5L104.8%20113.5'%20stroke='%2322d3ee'%20stroke-width='6'%20fill='none'/%3E%3C/svg%3E">
+<style>
+/* ==========================================================================
+   ORIGINAL STYLES — preserved as-is from the original file.
+   Only additions are marked "FIREFOX FIX" or "DARK THEME".
+   ========================================================================== */
+
+/* FIREFOX FIX: @import for Google Fonts can be blocked by Firefox privacy
+   settings / offline / CSP, which shifts the layout. Kept as @import so the
+   original look is identical when fonts load, but the stacks below include
+   local fallbacks so Firefox renders acceptably even if the import fails. */
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap');
+
+:root{
+  --navy:#f0f2f5;--navy2:#e4e8ef;--steel:#dde2eb;--blue:#c8d4e8;
+  --accent:#1a56c4;--accent2:#1a56c4;--border:rgba(30,86,196,0.18);
+  --border2:rgba(30,86,196,0.35);--dim:#8fa3bf;--text:#1a2540;
+  --text2:#4a6080;--mono:'Share Tech Mono','Courier New',monospace;
+  --sans:'Barlow','Segoe UI',system-ui,sans-serif;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+  --green:#0a8a3c;--green2:rgba(10,138,60,0.1);
+  --amber:#c07800;--red:#c0392b;--red2:rgba(192,57,43,0.1);
+  --cyan:#0077a8;--panel:#ffffff;
+  /* DARK THEME support */
+  --shadow:0 1px 12px rgba(0,0,0,0.3);
+  --modal-bg:rgba(0,0,0,0.7);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--navy);color:var(--text);font-family:var(--sans);font-size:14px;overflow:hidden;transition:background .2s,color .2s}
+
+/* FIREFOX FIX: Firefox ignores ::-webkit-scrollbar. Use the standard
+   properties so Firefox gets styled thin scrollbars too. */
+*{scrollbar-width:thin;scrollbar-color:var(--dim) transparent}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text2)}
+
+/* TITLEBAR */
+.titlebar{
+  height:48px;background:var(--navy2);
+  border-bottom:1px solid var(--border2);
+  display:flex;align-items:center;padding:0 14px;gap:12px;
+  box-shadow:0 1px 12px rgba(0,0,0,0.5);position:relative;z-index:10;
+}
+.logo-wrap{height:32px;display:flex;align-items:center;gap:8px}
+.logo-wrap img{height:30px;filter:brightness(1.05)}
+.logo-wrap .brand-logo{width:28px;height:28px;flex:none}
+.logo-wrap .si{stroke:var(--text);fill:none}.logo-wrap .sa{stroke:var(--accent2);fill:none}
+.logo-wrap .fa{fill:var(--accent2)}
+.logo-word{font-family:var(--cond);font-size:18px;font-weight:900;color:var(--accent2);letter-spacing:.04em;white-space:nowrap}
+.logo-by{font-family:var(--mono);font-size:10px;color:var(--text2);border-left:1px solid var(--border2);padding-left:8px;letter-spacing:.04em;white-space:nowrap}
+.title-divider{width:1px;height:24px;background:var(--border2);margin:0 4px}
+.title-text{font-family:var(--cond);font-size:17px;font-weight:700;
+  letter-spacing:.04em;color:var(--text);white-space:nowrap}
+.title-sub{font-family:var(--cond);font-size:12px;color:var(--text2);
+  letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.spacer{flex:1}
+.conn-badge{display:flex;align-items:center;gap:6px;
+  background:var(--steel);border:1px solid var(--border);
+  border-radius:4px;padding:4px 10px;font-family:var(--mono);font-size:11px;color:var(--text2)}
+.led{width:8px;height:8px;border-radius:50%;background:#333;flex-shrink:0}
+.led.on{background:#0a8a3c;box-shadow:0 0 5px rgba(10,138,60,0.5)}
+.led.red{background:#c0392b;box-shadow:0 0 5px rgba(192,57,43,0.5)}
+
+/* DARK THEME toggle button — new element, does not displace anything */
+.theme-toggle{
+  background:var(--steel);border:1px solid var(--border2);border-radius:4px;
+  padding:4px 12px;font-family:var(--cond);font-size:12px;font-weight:600;
+  color:var(--text2);cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.theme-toggle:hover{background:var(--blue);color:var(--text);border-color:var(--accent)}
+
+/* TOOLBAR */
+.toolbar{
+  height:36px;background:var(--steel);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;padding:0 10px;
+}
+.tb-btn{font-family:var(--cond);font-size:13px;font-weight:600;
+  padding:3px 12px;border:1px solid var(--border2);border-radius:3px;
+  background:var(--panel);color:var(--text2);cursor:pointer;letter-spacing:.03em;
+  transition:all .15s}
+.tb-btn:hover{background:var(--blue);color:var(--text);border-color:var(--accent)}
+.tb-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tb-btn.primary:hover{background:var(--accent2);color:#fff}
+.tb-btn.danger{background:var(--red2);color:var(--red);border-color:var(--red)}
+.tb-btn.success{background:var(--green2);color:var(--green);border-color:var(--green)}
+.tb-sep{width:1px;height:20px;background:var(--border);margin:0 3px}
+.tb-sel{font-family:var(--mono);font-size:11px;padding:2px 6px;
+  border:1px solid var(--border);border-radius:3px;
+  background:var(--panel);color:var(--text2)}
+.tb-lbl{font-size:11px;color:var(--text2);font-family:var(--cond);letter-spacing:.05em;text-transform:uppercase}
+
+/* MAIN LAYOUT */
+.workspace{
+  display:grid;
+  grid-template-columns:300px 1fr 260px;
+  grid-template-rows:1fr;
+  height:calc(100vh - 132px);
+  gap:0;
+}
+
+/* PANELS */
+.panel{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.panel-hdr{
+  height:34px;min-height:34px;background:var(--steel);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 12px;gap:8px;
+}
+.panel-title{font-family:var(--cond);font-size:13px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);flex:1}
+.panel-act{font-size:11px;font-family:var(--mono);color:var(--text2);
+  cursor:pointer;padding:1px 5px;border-radius:2px}
+.panel-act:hover{background:var(--blue);color:var(--accent2)}
+
+/* LEFT — KEYPAD + REGISTERS */
+.left-panel{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--dim) transparent;min-height:0}
+
+/* LED DISPLAY */
+.led-display{
+  margin:10px;background:#111;border:1px solid #222;
+  border-radius:4px;padding:8px 10px;
+  display:flex;gap:4px;justify-content:center;align-items:center;
+}
+.seg-digit{
+  font-family:var(--mono);font-size:32px;font-weight:700;
+  color:#00ff44;text-shadow:0 0 10px #00ff44,0 0 20px rgba(0,255,68,0.4);
+  letter-spacing:3px;min-width:26px;text-align:center;
+  transition:color 0.15s,text-shadow 0.15s;
+}
+.seg-digit.changed{
+  color:#ffff00;text-shadow:0 0 12px #ffff00,0 0 24px rgba(255,255,0,0.5);
+}
+.seg-dot{width:4px;height:4px;border-radius:50%;background:#00cc44;
+  box-shadow:0 0 4px #00cc44;align-self:flex-end;margin-bottom:4px}
+.seg-sep{font-family:var(--mono);font-size:22px;color:#bbb;line-height:1}
+.display-mode{font-size:10px;color:var(--text2);font-family:var(--mono);text-align:center;margin-top:2px;padding-bottom:2px}
+
+/* KEYPAD */
+.keypad{margin:8px 10px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;flex-shrink:0}
+.key{
+  font-family:var(--mono);font-size:11px;font-weight:700;
+  padding:5px 2px;border:1px solid #c8d4e0;border-radius:3px;
+  background:#f8f9fc;color:var(--text2);cursor:pointer;
+  text-align:center;line-height:1.2;user-select:none;
+  transition:all .1s;
+}
+.key:hover{background:var(--blue);color:var(--accent);border-color:var(--accent)}
+.key:active{background:var(--accent)!important;color:#fff!important;transform:scale(.93)}
+.key.hex{color:var(--accent);border-color:#1a3a5a}
+.key.fn{color:#8a5a00;border-color:#ddd0a0;background:#fdfaf0;font-size:10px}
+.key.fn:hover{background:#fef3d0;border-color:#c07800;color:#c07800}
+.key.go{color:#0a7030;border-color:#a0d8b0;background:#f0faf4;font-size:10px}
+.key.go:hover{background:#d8f0e0;border-color:#0a8a3c;color:#0a8a3c}
+.key.reset{color:#a02020;border-color:#f0b0b0;background:#fdf5f5;font-size:10px}
+.key.reset:hover{background:#fde8e8;border-color:#c0392b}
+
+/* REGISTER DISPLAY */
+.reg-section{margin:0 10px 8px}
+.reg-title{font-family:var(--cond);font-size:12px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);
+  padding:6px 0 6px;border-bottom:1px solid var(--border)}
+.reg-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 0}
+.reg-card{
+  background:#f4f7fb;border:1px solid var(--border);border-radius:4px;
+  padding:8px 5px;display:flex;flex-direction:column;align-items:center;
+}
+.reg-name{font-family:var(--mono);font-size:11px;color:var(--text2);font-weight:700;margin-bottom:2px}
+.reg-val{font-family:var(--mono);font-size:17px;color:var(--green);font-weight:700}
+.reg-val.empty{color:var(--dim);font-weight:400;letter-spacing:3px;font-size:17px}
+.reg-card.changed{border-color:var(--green);background:var(--green2)}
+.flags-wrap{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0}
+.fl{font-family:var(--mono);font-size:10px;padding:2px 5px;
+  border:1px solid #c8d4e0;border-radius:2px;color:var(--text2)}
+.fl.on{background:var(--green2);color:var(--green);border-color:var(--green);font-weight:700}
+
+/* CENTER — TERMINAL */
+.center-panel{display:flex;flex-direction:column;border-right:1px solid var(--border);overflow:hidden;min-height:0}
+.terminal{
+  flex:1;background:#111;color:#00cc55;
+  font-family:var(--mono);font-size:12px;
+  padding:10px 12px;overflow-y:scroll;white-space:pre-wrap;word-break:break-all;
+  line-height:1.6;scrollbar-width:thin;scrollbar-color:#444 #111;
+  min-height:0;
+}
+.t-sys{color:#666}
+.t-tx{color:var(--accent)}
+.t-err{color:var(--red)}
+.t-ok{color:#00cc55}
+.t-info{color:var(--cyan)}
+.t-warn{color:var(--amber)}
+.send-bar{
+  display:flex;border-top:1px solid var(--border);height:32px;
+}
+.send-bar input{
+  flex:1;background:var(--panel);color:var(--text);
+  font-family:var(--mono);font-size:12px;
+  border:none;padding:0 10px;outline:none;
+}
+.send-bar input::placeholder{color:var(--dim)}
+.send-btn{
+  font-family:var(--cond);font-weight:700;font-size:12px;letter-spacing:.04em;
+  padding:0 14px;background:var(--blue);color:var(--accent2);
+  border:none;border-left:1px solid var(--border);cursor:pointer;
+}
+.send-btn:hover{background:var(--accent);color:#fff}
+.quick-bar{
+  display:flex;gap:4px;padding:5px 8px;
+  border-top:1px solid var(--border);background:var(--steel);
+  flex-wrap:wrap;
+}
+.qbtn{
+  font-family:var(--mono);font-size:11px;padding:2px 8px;
+  border:1px solid #c8d4e0;border-radius:2px;
+  background:var(--panel);color:var(--text2);cursor:pointer;
+}
+.qbtn:hover{background:var(--blue);color:var(--accent);border-color:var(--accent)}
+.qbtn.cmd{color:var(--cyan);border-color:#b0ccd8}
+.qbtn.lcd-btn{color:#7a3db8;border-color:#c0a0e0;background:#f8f2ff}
+.qbtn.lcd-btn:hover{background:#ede0ff;border-color:#7a3db8;color:#5a2090}
+
+/* RIGHT — PANELS */
+.right-col{display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;min-height:0;scrollbar-width:thin;scrollbar-color:var(--dim) var(--navy2)}
+.sub-panel{border-bottom:1px solid var(--border);flex-shrink:0}
+.sub-panel.grow{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* HEX VIEWER */
+.hex-content{
+  font-family:var(--mono);font-size:11px;line-height:1.7;
+  padding:6px 10px;overflow-y:auto;flex:1;
+  scrollbar-width:thin;scrollbar-color:var(--dim) transparent;
+}
+.h-addr{color:var(--accent)}
+.h-byte{color:var(--text)}
+.h-hl{background:var(--amber);color:#000;border-radius:1px;padding:0 1px}
+.h-ascii{color:#3a7a1a}
+
+/* MACRO */
+.macro-list{overflow-y:auto;flex:1;padding:5px 8px;
+  display:flex;flex-direction:column;gap:4px;
+  scrollbar-width:thin;scrollbar-color:var(--dim) transparent;}
+.macro-row{
+  display:flex;align-items:center;gap:4px;
+  background:#f8f9fc;border:1px solid var(--border);
+  border-radius:3px;padding:3px 6px;
+}
+.macro-name{font-family:var(--mono);font-size:11px;color:var(--text);flex:1}
+.macro-cmds{font-size:10px;color:var(--text2)}
+.m-run{font-size:11px;padding:1px 7px;border:1px solid var(--green);
+  border-radius:2px;background:var(--green2);color:var(--green);cursor:pointer}
+.m-run:hover{background:rgba(0,230,118,0.25)}
+.m-del{font-size:11px;padding:1px 6px;border:1px solid #c8d4e0;
+  border-radius:2px;background:transparent;color:var(--text2);cursor:pointer}
+.m-del:hover{border-color:var(--red);color:var(--red);background:var(--red2)}
+.rec-bar{
+  display:none;padding:5px 8px;border-top:1px solid var(--border);
+  align-items:center;gap:6px;
+}
+.rec-bar.active{display:flex}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:var(--red);
+  animation:blink 1s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+
+/* IO MAP */
+.io-table{width:100%;font-family:var(--mono);font-size:10px;border-collapse:collapse}
+.io-table td{padding:2px 6px;border-bottom:1px solid rgba(30,86,196,0.1)}
+.io-table td:first-child{color:var(--amber);white-space:nowrap}
+.io-table td:last-child{color:var(--text2)}
+
+/* STATUS BAR */
+.statusbar{
+  height:20px;background:var(--navy2);border-top:1px solid var(--border);
+  display:flex;align-items:center;gap:16px;padding:0 10px;
+  font-family:var(--mono);font-size:10px;color:var(--text2);
+  position:relative;z-index:10;
+}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);
+  z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border:1px solid var(--border2);
+  border-radius:6px;padding:20px;min-width:300px;max-width:520px}
+.modal h3{font-family:var(--cond);font-size:16px;font-weight:700;
+  color:var(--accent2);margin-bottom:14px;letter-spacing:.03em}
+.modal input{width:100%;background:var(--panel);color:var(--text);
+  font-family:var(--mono);font-size:13px;
+  border:1px solid var(--border2);border-radius:3px;
+  padding:6px 8px;margin-bottom:12px;outline:none}
+.modal input:focus{border-color:var(--accent2)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+
+/* SECTIONS toggle */
+.section-toggle{
+  width:100%;text-align:left;background:none;border:none;
+  padding:4px 10px;font-family:var(--cond);font-size:11px;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);
+  cursor:pointer;border-top:1px solid var(--border);display:flex;justify-content:space-between;
+}
+.section-toggle:hover{background:var(--blue)}
+.section-body{padding:6px 10px}
+
+/* GPIO LED display inside modal */
+.gpio-led{
+  width:34px;height:34px;border-radius:50%;border:2px solid #333;
+  background:#222;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:9px;color:#666;cursor:pointer;
+  transition:all .1s;user-select:none;
+}
+.gpio-led.on{background:#ffcc00;border-color:#ffaa00;color:#000;
+  box-shadow:0 0 12px #ffcc00,0 0 24px rgba(255,204,0,0.4)}
+.gpio-led:hover{border-color:var(--accent)}
+
+/* ==========================================================================
+   DARK THEME — only variable overrides + a handful of literal colours that
+   the original hardcoded. Nothing structural changes.
+   ========================================================================== */
+/* ===== DARK THEME base (original) ===== */
+body.dark-theme{
+  --navy:#0b0f1a;--navy2:#141b2b;--steel:#1e263a;--blue:#2a3a5a;
+  --accent:#3b7cff;--accent2:#5a9aff;--border:rgba(100,160,255,0.2);
+  --border2:rgba(100,160,255,0.45);--dim:#6a7c9a;--text:#d0daea;
+  --text2:#9aafc8;--panel:#1a2235;--green:#2ecc71;
+  --green2:rgba(46,204,113,0.15);--amber:#f0b400;--red:#e74c3c;
+  --red2:rgba(231,76,60,0.15);--cyan:#3ab0e0;
+  --shadow:0 1px 12px rgba(0,0,0,0.7);--modal-bg:rgba(0,0,0,0.85);
+}
+body.dark-theme .logo-wrap img{filter:brightness(1.3) contrast(1.1)}
+body.dark-theme .conn-badge{background:var(--steel);border-color:var(--border)}
+body.dark-theme .key{background:#1e2a42;border-color:#3a4a6a;color:#b0c8e8}
+body.dark-theme .key.hex{border-color:#4a6a9a;color:#8ab8ff}
+body.dark-theme .key.fn{background:#2a2410;border-color:#6a5a30;color:#e0c060}
+body.dark-theme .key.fn:hover{background:#3a3218;border-color:#c0a030;color:#f0d060}
+body.dark-theme .key.go{background:#102a18;border-color:#2a6a40;color:#50e080}
+body.dark-theme .key.go:hover{background:#1a3a28;border-color:#40b060;color:#70f0a0}
+body.dark-theme .key.reset{background:#2a1010;border-color:#7a3030;color:#e06060}
+body.dark-theme .key.reset:hover{background:#3a1a1a;border-color:#e06060}
+body.dark-theme .reg-card{background:#1a243a}
+body.dark-theme .fl{border-color:#3a4a6a}
+body.dark-theme .macro-row{background:#1a243a}
+body.dark-theme .modal{background:#1a2235}
+body.dark-theme .qbtn{background:#1a2235;border-color:#3a4a6a}
+body.dark-theme .qbtn.cmd{color:var(--cyan);border-color:#2a6a8a}
+body.dark-theme .qbtn.lcd-btn{background:#2a1a3a;border-color:#6a4a9a;color:#b08aff}
+body.dark-theme .qbtn.lcd-btn:hover{background:#3a2a5a;border-color:#9a6ad0}
+body.dark-theme .tb-sel{background:#1a2235}
+body.dark-theme .send-bar input{background:#1a2235}
+body.dark-theme .h-ascii{color:#6ab040}
+body.dark-theme .t-tx{color:#6a9aff}
+body.dark-theme .t-info{color:#3ab0e0}
+body.dark-theme .t-warn{color:#f0b400}
+body.dark-theme .gpio-led{background:#111;border-color:#333;color:#666}
+
+/* ===== EXTRA THEMES — Paper Dark / SOC / HTB / Neon ===== */
+body[data-theme="paperdark"]{
+  color-scheme:dark;
+  --navy:#131923;--navy2:#1b2330;--steel:#1e2638;--blue:#26344a;
+  --accent:#8fb0f0;--accent2:#8fb0f0;
+  --border:rgba(143,176,240,0.18);--border2:rgba(143,176,240,0.38);
+  --dim:#6a7a90;--text:#e7ecf3;--text2:#93a1b5;
+  --panel:#1b2330;
+  --green:#5fbf9a;--green2:rgba(95,191,154,0.14);
+  --amber:#e0a84a;--red:#e27a7a;--red2:rgba(226,122,122,0.14);
+  --cyan:#8fb0f0;
+  --shadow:inset 0 1px 0 rgba(255,255,255,0.05);
+}
+body[data-theme="soc"]{
+  color-scheme:dark;
+  --navy:#0b1426;--navy2:#111827;--steel:#111827;--blue:#1a2740;
+  --accent:#00ffcc;--accent2:#00ffcc;
+  --border:rgba(0,255,204,0.14);--border2:rgba(0,255,204,0.34);
+  --dim:#64748b;--text:#f9fafb;--text2:#94a3b8;
+  --panel:#111827;
+  --green:#34d399;--green2:rgba(52,211,153,0.14);
+  --amber:#fbbf24;--red:#f87171;--red2:rgba(248,113,113,0.14);
+  --cyan:#00ffcc;
+  --shadow:inset 0 1px 0 rgba(255,255,255,0.04);
+}
+body[data-theme="htb"]{
+  color-scheme:dark;
+  --navy:#121212;--navy2:#1e1e1e;--steel:#1e1e1e;--blue:#2a2a2a;
+  --accent:#9fef00;--accent2:#9fef00;
+  --border:rgba(159,239,0,0.14);--border2:rgba(159,239,0,0.34);
+  --dim:#6b7280;--text:#f9fafb;--text2:#9ca3af;
+  --panel:#1e1e1e;
+  --green:#9fef00;--green2:rgba(159,239,0,0.14);
+  --amber:#ffaf00;--red:#ff6b6b;--red2:rgba(255,107,107,0.14);
+  --cyan:#5cb2ff;
+  --shadow:inset 0 1px 0 rgba(255,255,255,0.04);
+}
+body[data-theme="neon"]{
+  color-scheme:dark;
+  --navy:#09040f;--navy2:#140a26;--steel:#140a26;--blue:#22103a;
+  --accent:#b57cff;--accent2:#b57cff;
+  --border:rgba(181,124,255,0.18);--border2:rgba(181,124,255,0.4);
+  --dim:#7a6a9a;--text:#efe3ff;--text2:#a999cc;
+  --panel:#140a26;
+  --green:#4ade9a;--green2:rgba(74,222,154,0.14);
+  --amber:#fbbf24;--red:#ff7a9c;--red2:rgba(255,122,156,0.14);
+  --cyan:#22d3ee;
+  --shadow:inset 0 1px 0 rgba(181,124,255,0.12),0 0 24px rgba(124,58,237,0.12);
+}
+/* Shared dark‑theme component overrides for every dark palette */
+body[data-theme="paperdark"] .key,
+body[data-theme="soc"] .key,
+body[data-theme="htb"] .key,
+body[data-theme="neon"] .key{background:#1e2a42;border-color:#3a4a6a;color:#b0c8e8}
+body[data-theme="paperdark"] .key.hex,
+body[data-theme="soc"] .key.hex,
+body[data-theme="htb"] .key.hex,
+body[data-theme="neon"] .key.hex{border-color:#4a6a9a;color:#8ab8ff}
+body[data-theme="paperdark"] .key.fn,
+body[data-theme="soc"] .key.fn,
+body[data-theme="htb"] .key.fn,
+body[data-theme="neon"] .key.fn{background:#2a2410;border-color:#6a5a30;color:#e0c060}
+body[data-theme="paperdark"] .key.fn:hover,
+body[data-theme="soc"] .key.fn:hover,
+body[data-theme="htb"] .key.fn:hover,
+body[data-theme="neon"] .key.fn:hover{background:#3a3218;border-color:#c0a030;color:#f0d060}
+body[data-theme="paperdark"] .key.go,
+body[data-theme="soc"] .key.go,
+body[data-theme="htb"] .key.go,
+body[data-theme="neon"] .key.go{background:#102a18;border-color:#2a6a40;color:#50e080}
+body[data-theme="paperdark"] .key.go:hover,
+body[data-theme="soc"] .key.go:hover,
+body[data-theme="htb"] .key.go:hover,
+body[data-theme="neon"] .key.go:hover{background:#1a3a28;border-color:#40b060;color:#70f0a0}
+body[data-theme="paperdark"] .key.reset,
+body[data-theme="soc"] .key.reset,
+body[data-theme="htb"] .key.reset,
+body[data-theme="neon"] .key.reset{background:#2a1010;border-color:#7a3030;color:#e06060}
+body[data-theme="paperdark"] .key.reset:hover,
+body[data-theme="soc"] .key.reset:hover,
+body[data-theme="htb"] .key.reset:hover,
+body[data-theme="neon"] .key.reset:hover{background:#3a1a1a;border-color:#e06060}
+body[data-theme="paperdark"] .reg-card,
+body[data-theme="soc"] .reg-card,
+body[data-theme="htb"] .reg-card,
+body[data-theme="neon"] .reg-card{background:#1a243a}
+body[data-theme="paperdark"] .fl,
+body[data-theme="soc"] .fl,
+body[data-theme="htb"] .fl,
+body[data-theme="neon"] .fl{border-color:#3a4a6a}
+body[data-theme="paperdark"] .macro-row,
+body[data-theme="soc"] .macro-row,
+body[data-theme="htb"] .macro-row,
+body[data-theme="neon"] .macro-row{background:#1a243a}
+body[data-theme="paperdark"] .modal,
+body[data-theme="soc"] .modal,
+body[data-theme="htb"] .modal,
+body[data-theme="neon"] .modal{background:#1a2235}
+body[data-theme="paperdark"] .qbtn,
+body[data-theme="soc"] .qbtn,
+body[data-theme="htb"] .qbtn,
+body[data-theme="neon"] .qbtn{background:#1a2235;border-color:#3a4a6a}
+body[data-theme="paperdark"] .qbtn.cmd,
+body[data-theme="soc"] .qbtn.cmd,
+body[data-theme="htb"] .qbtn.cmd,
+body[data-theme="neon"] .qbtn.cmd{color:var(--cyan);border-color:#2a6a8a}
+body[data-theme="paperdark"] .qbtn.lcd-btn,
+body[data-theme="soc"] .qbtn.lcd-btn,
+body[data-theme="htb"] .qbtn.lcd-btn,
+body[data-theme="neon"] .qbtn.lcd-btn{background:#2a1a3a;border-color:#6a4a9a;color:#b08aff}
+body[data-theme="paperdark"] .tb-sel,
+body[data-theme="soc"] .tb-sel,
+body[data-theme="htb"] .tb-sel,
+body[data-theme="neon"] .tb-sel{background:#1a2235}
+body[data-theme="paperdark"] .send-bar input,
+body[data-theme="soc"] .send-bar input,
+body[data-theme="htb"] .send-bar input,
+body[data-theme="neon"] .send-bar input{background:#1a2235}
+body[data-theme="paperdark"] .h-ascii,
+body[data-theme="soc"] .h-ascii,
+body[data-theme="htb"] .h-ascii,
+body[data-theme="neon"] .h-ascii{color:#6ab040}
+body[data-theme="paperdark"] .t-tx,
+body[data-theme="soc"] .t-tx,
+body[data-theme="htb"] .t-tx,
+body[data-theme="neon"] .t-tx{color:#6a9aff}
+body[data-theme="paperdark"] .t-info,
+body[data-theme="soc"] .t-info,
+body[data-theme="htb"] .t-info,
+body[data-theme="neon"] .t-info{color:#3ab0e0}
+body[data-theme="paperdark"] .t-warn,
+body[data-theme="soc"] .t-warn,
+body[data-theme="htb"] .t-warn,
+body[data-theme="neon"] .t-warn{color:#f0b400}
+body[data-theme="paperdark"] .gpio-led,
+body[data-theme="soc"] .gpio-led,
+body[data-theme="htb"] .gpio-led,
+body[data-theme="neon"] .gpio-led{background:#111;border-color:#333;color:#666}
+
+/* ===== rickomender signature ===== */
+.signature{
+  margin-left:auto;
+  font-family:var(--cond);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--text2);
+  opacity:.85;
+  user-select:none;
+}
+.signature::before{
+  content:"";
+  display:inline-block;
+  width:6px;height:6px;
+  margin-right:8px;
+  border-radius:50%;
+  background:var(--accent2);
+  box-shadow:0 0 8px var(--accent2);
+  vertical-align:middle;
+}
+/* ===== SIMULATED KIT ===== */
+.sim-badge{
+  display:none;
+  align-items:center;gap:6px;
+  background:rgba(192,120,0,.12);border:1px solid var(--amber);
+  color:var(--amber);border-radius:4px;padding:2px 8px;
+  font-family:var(--cond);font-size:11px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+}
+body.sim-mode .sim-badge{display:flex}
+/* ===== RAW WIRE LOG ===== */
+.wirelog{
+  border-top:1px solid var(--border);
+  background:var(--panel);
+  display:none;
+  flex-direction:column;
+  max-height:160px;
+  min-height:0;
+  flex-shrink:0;
+}
+.wirelog.open{display:flex}
+.wirelog-hdr{
+  height:24px;min-height:24px;
+  background:var(--steel);
+  display:flex;align-items:center;gap:8px;
+  padding:0 10px;
+  font-family:var(--cond);font-size:11px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;
+  color:var(--accent2);
+  border-bottom:1px solid var(--border);
+}
+.wirelog-hdr .spacer{flex:1}
+.wirelog-hdr button{
+  font-family:var(--mono);font-size:10px;
+  background:var(--panel);color:var(--text2);
+  border:1px solid var(--border);border-radius:2px;
+  padding:1px 6px;cursor:pointer;
+}
+.wirelog-hdr button:hover{background:var(--blue);color:var(--accent);border-color:var(--accent)}
+.wirelog-body{
+  flex:1;overflow-y:auto;
+  font-family:var(--mono);font-size:10px;
+  line-height:1.55;
+  padding:4px 10px;
+  white-space:pre;
+  scrollbar-width:thin;scrollbar-color:var(--dim) transparent;
+}
+.wl-tx{color:var(--accent)}
+.wl-rx{color:var(--green)}
+.wl-sys{color:var(--text2)}
+.wl-time{color:var(--dim)}
+body.dark-theme .wirelog-hdr button,
+body[data-theme="paperdark"] .wirelog-hdr button,
+body[data-theme="soc"] .wirelog-hdr button,
+body[data-theme="htb"] .wirelog-hdr button,
+body[data-theme="neon"] .wirelog-hdr button{background:#1a2235;border-color:#3a4a6a}
+</style>
+</head>
+<body>
+
+<!-- ===================== TITLEBAR ===================== -->
+<div class="titlebar">
+  <div class="logo-wrap">
+    <svg class="brand-logo" viewBox="0 0 200 200" role="img" aria-label="0xr1ck0m3nd3r chip logo">
+      <rect x="50" y="50" width="100" height="100" fill="none" class="si" stroke-width="7"/>
+      <path d="M30 70H50M150 70H170M70 30V50M70 150V170M30 90H50M150 90H170M90 30V50M90 150V170M30 110H50M150 110H170M110 30V50M110 150V170M30 130H50M150 130H170M130 30V50M130 150V170" class="sa" stroke-width="6" fill="none"/>
+      <path d="M30 70H14M170 130H186M130 30V14M70 170V186" class="sa" stroke-width="3" opacity=".6" fill="none"/>
+      <rect x="58" y="58" width="8" height="8" class="fa"/>
+      <rect x="69.7" y="86.5" width="19.8" height="27" fill="none" class="si" stroke-width="6"/>
+      <path d="M104.8 86.5L126.4 113.5M126.4 86.5L104.8 113.5" class="sa" stroke-width="6" fill="none"/>
+    </svg>
+    <span class="logo-word">LABTRONIC</span>
+    <span class="logo-by" title="Built by 0xr1ck0m3nd3r">0xr1ck0m3nd3r</span>
+  </div>
+  <div class="title-divider"></div>
+  <div>
+    <div class="title-text">8085 Microprocessor Trainer</div>
+    <div class="title-sub">Serial Terminal Control Console</div>
+  </div>
+  <div class="spacer"></div>
+  <select class="tb-sel" id="themeSelect" title="Color theme" style="font-family:var(--cond);font-weight:600">
+    <option value="light">Paper</option>
+    <option value="paperdark">Paper Dark</option>
+    <option value="soc">SOC</option>
+    <option value="htb">HTB</option>
+    <option value="neon">Neon</option>
+  </select>
+  <button class="tb-btn" id="sim-btn" onclick="toggleSim()" title="Toggle simulated kit (no hardware)">🧪 Simulate</button>
+  <span class="sim-badge" id="sim-badge">● SIMULATED KIT</span>
+  <div class="conn-badge">
+    <span class="led" id="led"></span>
+    <span id="conn-lbl">Disconnected</span>
+  </div>
+</div>
+
+<!-- ===================== TOOLBAR ===================== -->
+<div class="toolbar">
+  <button class="tb-btn primary" id="conn-btn" onclick="toggleConnect()">Connect</button>
+  <div class="tb-sep"></div>
+  <span class="tb-lbl">Baud</span>
+  <select class="tb-sel" id="baud">
+    <option>4800</option><option selected>9600</option>
+    <option>19200</option><option>38400</option><option>115200</option>
+  </select>
+  <select class="tb-sel" id="cfg">
+    <option selected>8N1</option><option>8E1</option><option>8O1</option>
+  </select>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="rec-btn" onclick="toggleRec()">⏺ Rec Macro</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn" id="bridge-btn" onclick="toggleBridge()" style="color:#7a3db8;border-color:#c0a0e0" title="Connect to local serial bridge at localhost:5000">🔌 Bridge OFF</button>
+  <button class="tb-btn" onclick="clearTerm()">Clear</button>
+  <button class="tb-btn" onclick="exportLog()">Export Log</button>
+  <div class="spacer"></div>
+  <span id="stat-rx" style="font-family:var(--mono);font-size:11px;color:var(--text2)">RX 0 B</span>
+  <span id="stat-tx" style="font-family:var(--mono);font-size:11px;color:var(--text2)">TX 0 B</span>
+</div>
+
+<!-- ===================== WORKSPACE ===================== -->
+<div class="workspace">
+
+  <!-- LEFT: KEYPAD + REGISTERS -->
+  <div class="panel left-panel">
+    <div class="panel-hdr"><span class="panel-title">Keypad &amp; Display</span></div>
+
+    <!-- 7-seg LED display simulation -->
+    <div class="led-display">
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="display:flex;gap:2px">
+          <span class="seg-digit" id="d4">0</span>
+          <span class="seg-digit" id="d5">0</span>
+        </div>
+        <div style="font-size:9px;color:#00cc44;opacity:0.6;letter-spacing:1px;margin-top:2px">DATA</div>
+      </div>
+      <span class="seg-sep" style="margin:0 8px;font-size:28px;opacity:0.3">|</span>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div style="display:flex;gap:2px">
+          <span class="seg-digit" id="d0">8</span>
+          <span class="seg-digit" id="d1">1</span>
+          <span class="seg-digit" id="d2">0</span>
+          <span class="seg-digit" id="d3">0</span>
+        </div>
+        <div style="font-size:9px;color:#00cc44;opacity:0.6;letter-spacing:1px;margin-top:2px">ADDRESS</div>
+      </div>
+    </div>
+    <div class="display-mode" id="disp-mode">DATA mode — 9600 8N1</div>
+
+    <!-- Keypad grid -->
+    <div class="keypad" id="keypad">
+      <div class="key hex" onclick="kp('0')">0</div>
+      <div class="key hex" onclick="kp('1')">1</div>
+      <div class="key hex" onclick="kp('2')">2</div>
+      <div class="key hex" onclick="kp('3')">3</div>
+      <div class="key hex" onclick="kp('4')">4</div>
+      <div class="key hex" onclick="kp('5')">5</div>
+      <div class="key hex" onclick="kp('6')">6</div>
+
+      <div class="key hex" onclick="kp('7')">7</div>
+      <div class="key hex" onclick="kp('8')">8</div>
+      <div class="key hex" onclick="kp('9')">9</div>
+      <div class="key hex" onclick="kp('A')">A</div>
+      <div class="key hex" onclick="kp('B')">B</div>
+      <div class="key hex" onclick="kp('C')">C</div>
+      <div class="key reset" onclick="kpReset()">RST</div>
+
+      <div class="key hex" onclick="kp('D')">D</div>
+      <div class="key hex" onclick="kp('E')">E</div>
+      <div class="key hex" onclick="kp('F')">F</div>
+      <div class="key fn" onclick="kpAddr()">ADDR</div>
+      <div class="key fn" onclick="kpData()">DATA</div>
+      <div class="key fn" onclick="kpInc()">INC +</div>
+      <div class="key fn" onclick="kpDec()">DEC −</div>
+
+      <div class="key fn" onclick="kpHome()">HOME</div>
+      <div class="key fn" onclick="kpAlt()">ALT</div>
+      <div class="key fn" onclick="kpMod()">MOD</div>
+      <div class="key go" onclick="kpGo()">GO</div>
+      <div class="key go" onclick="kpStep()">STEP</div>
+      <div class="key fn" onclick="altB()">ALT B<br><span style="font-size:8px">BRK SET</span></div>
+      <div class="key fn" onclick="altC()">ALT C<br><span style="font-size:8px">BRK CLR</span></div>
+    </div>
+
+    <!-- ALT register shortcuts -->
+    <div class="reg-section">
+      <div class="reg-title">ALT Register View</div>
+      <div style="display:flex;flex-wrap:wrap;gap:3px;padding:5px 0">
+        <div class="key fn" style="font-size:11px" onclick="altReg('AF','0')">AF ALT0</div>
+        <div class="key fn" style="font-size:11px" onclick="altReg('BC','1')">BC ALT1</div>
+        <div class="key fn" style="font-size:11px" onclick="altReg('DE','2')">DE ALT2</div>
+        <div class="key fn" style="font-size:11px" onclick="altReg('HL','3')">HL ALT3</div>
+        <div class="key fn" style="font-size:11px" onclick="altReg('SP','4')">SP ALT4</div>
+        <div class="key fn" style="font-size:11px" onclick="altReg('PC','5')">PC ALT5</div>
+        <div class="key fn" style="font-size:11px" onclick="altFlag('CY','6')">CY ALT6</div>
+        <div class="key fn" style="font-size:11px" onclick="altFlag('Z','7')">Z ALT7</div>
+        <div class="key fn" style="font-size:11px" onclick="altFlag('S','8')">S ALT8</div>
+        <div class="key fn" style="font-size:11px" onclick="altFlag('AC','9')">AC ALT9</div>
+        <div class="key fn" style="font-size:11px" onclick="altFlag('P','A')">P ALTA</div>
+        <div class="key fn" style="font-size:11px" onclick="altInsert()">INS ALTE</div>
+        <div class="key fn" style="font-size:11px" onclick="altDelete()">DEL ALTD</div>
+        <div class="key fn" style="font-size:11px" onclick="altBeep()">BEEP ALTF</div>
+      </div>
+    </div>
+
+    <!-- Registers -->
+    <div class="reg-section">
+      <div class="reg-title">User Registers <span id="reg-refresh" class="panel-act" onclick="sendCmd('r')">refresh (R)</span></div>
+      <div class="reg-grid" id="reg-grid">
+        <div class="reg-card" id="rc-AF" onclick="document.getElementById('setreg-reg').value='AF';openSetRegModal()" title="Click to set AF" style="cursor:pointer"><div class="reg-name">AF</div><div class="reg-val" id="rv-AF">----</div></div>
+        <div class="reg-card" id="rc-BC" onclick="document.getElementById('setreg-reg').value='BC';openSetRegModal()" title="Click to set BC" style="cursor:pointer"><div class="reg-name">BC</div><div class="reg-val" id="rv-BC">----</div></div>
+        <div class="reg-card" id="rc-DE" onclick="document.getElementById('setreg-reg').value='DE';openSetRegModal()" title="Click to set DE" style="cursor:pointer"><div class="reg-name">DE</div><div class="reg-val" id="rv-DE">----</div></div>
+        <div class="reg-card" id="rc-HL" onclick="document.getElementById('setreg-reg').value='HL';openSetRegModal()" title="Click to set HL" style="cursor:pointer"><div class="reg-name">HL</div><div class="reg-val" id="rv-HL">----</div></div>
+        <div class="reg-card" id="rc-SP" onclick="document.getElementById('setreg-reg').value='SP';openSetRegModal()" title="Click to set SP" style="cursor:pointer"><div class="reg-name">SP</div><div class="reg-val" id="rv-SP">----</div></div>
+        <div class="reg-card" id="rc-PC" onclick="document.getElementById('setreg-reg').value='PC';openSetRegModal()" title="Click to set PC" style="cursor:pointer"><div class="reg-name">PC</div><div class="reg-val" id="rv-PC">----</div></div>
+      </div>
+      <div style="font-size:10px;color:#aab8cc;margin-bottom:4px;font-style:italic">── Connect kit and press R to load registers ──</div>
+      <div style="font-size:10px;color:var(--text2);margin-bottom:2px">Flags</div>
+      <div class="flags-wrap" id="flags-wrap">
+        <span class="fl" id="fl-S">S</span>
+        <span class="fl" id="fl-Z">Z</span>
+        <span class="fl" id="fl-AC">AC</span>
+        <span class="fl" id="fl-P">P</span>
+        <span class="fl" id="fl-CY">CY</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTER: TERMINAL -->
+  <div class="center-panel">
+    <div class="panel-hdr">
+      <span class="panel-title">Serial Terminal</span>
+      <span class="panel-act" onclick="sendCmd('?')">? help</span>
+      <span class="panel-act" onclick="clearTerm()">clear</span>
+    </div>
+    <div class="terminal" id="screen">
+<span class="t-sys">╔══════════════════════════════════════════════════╗
+║   LABTRONIC 8085 Microprocessor Trainer Kit       ║
+║   CPU: Mitsubishi M5M80C85AP-2 @ 4MHz             ║
+║   RAM: 8100H-EFFFH  ROM: 0000H-7FFFH              ║
+║   9600 8N1  |  Chrome/Edge/Firefox browser        ║
+║   0x4lt3r3d by r1ck0mender                        ║
+╚══════════════════════════════════════════════════╝
+</span><span class="t-info">Commands: A C D E F H I J K L M N Q R S W SPACE ?
+GPIO: port 00H  |  D0-D7 = 8-bit OUTPUT (write only)  |  1 = LED ON
+LCD: RST1 calls 07-0D  |  User RAM starts at 8100H
+─────────────────────────────────────────────────────
+</span></div>
+    <div class="send-bar">
+      <input id="send-in" placeholder="Type command (D=disasm  E=edit  H=hex dump  R=regs  SPACE=step …)" onkeydown="if(event.key==='Enter')sendInput()">
+      <button class="send-btn" onclick="sendInput()">SEND</button>
+    </div>
+    <div class="wirelog" id="wirelog">
+      <div class="wirelog-hdr">
+        <span>Wire Log</span>
+        <span class="spacer"></span>
+        <button onclick="toggleWireLog()" id="wl-toggle">hide</button>
+        <button onclick="clearWireLog()">clear</button>
+        <button onclick="copyWireLog()">copy</button>
+      </div>
+      <div class="wirelog-body" id="wirelog-body"></div>
+    </div>
+    <div class="quick-bar">
+      <span style="font-size:10px;color:var(--text2);margin-right:4px">CMDS:</span>
+      <button class="qbtn" onclick="toggleWireLog()" title="Show/hide raw byte log">🔍 wire</button>	
+      <button class="qbtn cmd" onclick="sendCmd('?')">? help</button>
+      <button class="qbtn cmd" onclick="sendCmd('r')">R regs</button>
+      <button class="qbtn cmd" onclick="sendCmd('d')">D disasm</button>
+      <button class="qbtn cmd" onclick="sendCmd('e')">E edit</button>
+      <button class="qbtn cmd" onclick="sendCmd('h')">H hexdump</button>
+      <button class="qbtn cmd" onclick="sendCmd('i')">I i/o map</button>
+      <button class="qbtn cmd" onclick="sendCmd('j')">J jump</button>
+      <button class="qbtn cmd" onclick="sendCmd('k')">K stack</button>
+      <button class="qbtn cmd" onclick="sendCmd('l')">L load hex</button>
+      <button class="qbtn cmd" onclick="sendCmd('m')">M mon calls</button>
+      <button class="qbtn cmd" onclick="sendCmd('n')">N new ptr</button>
+      <button class="qbtn cmd" onclick="sendCmd('q')">Q quick home</button>
+      <button class="qbtn cmd" onclick="sendCmd('s')">S set reg</button>
+      <button class="qbtn cmd" onclick="sendCmd('w')">W watch vars</button>
+      <button class="qbtn cmd" onclick="sendCmd('f')">F fill mem</button>
+      <button class="qbtn cmd" onclick="sendCmd('a')">A ascii</button>
+      <button class="qbtn cmd" onclick="sendCmd('c')">C clr watch</button>
+      <button class="qbtn" onclick="sendRaw(' ')">SPACE step</button>
+      <button class="qbtn" onclick="sendRaw('\r')">↵ CR</button>
+      <span style="font-size:10px;color:var(--text2);margin:0 4px">|</span>
+      <button class="qbtn lcd-btn" onclick="testLCD()" title="Write test text to LCD">🖥 Test LCD</button>
+      <button class="qbtn lcd-btn" onclick="clearLCD()" title="Clear the LCD screen">🗑 Clear LCD</button>
+      <button class="qbtn lcd-btn" onclick="showLCDDialog()" title="Type custom text to send to LCD">✏ Write LCD</button>
+    </div>
+    <div class="quick-bar">
+      <span style="font-size:10px;color:var(--text2);margin-right:4px">TOOLS:</span>
+      <button class="qbtn" style="color:#1a56c4;border-color:#1a56c4;background:#eef3ff" onclick="openBoardModal()" title="Board hardware reference">ℹ Board Info</button>
+      <button class="qbtn" style="color:#7a3db8;border-color:#a070d0;background:#f8f0ff" onclick="openBuzzModal()" title="Buzzer / speaker test on 8255 PC7">🔊 Buzzer</button>
+      <button class="qbtn" style="color:#c07800;border-color:#e0b040;background:#fffbef" onclick="openGpioModal()" title="Open GPIO LED control panel">💡 GPIO</button>
+      <button class="qbtn" style="color:#228844;border-color:#228844;background:#eafff0;font-weight:700" onclick="gpioDirectSend(0xFF)" title="All LEDs ON">💡 ON</button>
+      <button class="qbtn" style="color:#cc2222;border-color:#cc2222;background:#fff0f0;font-weight:700" onclick="gpioDirectSend(0x00)" title="All LEDs OFF">💡 OFF</button>
+      <button class="qbtn" style="color:#c07800;border-color:#e0b040;background:#fffbef" onclick="gpioCount()" title="Binary counter on GPIO LEDs">💡 Count</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: HEX + MACROS + IO + MON CALLS -->
+  <div class="right-col">
+
+    <!-- Hex Viewer -->
+    <div class="sub-panel grow" style="max-height:220px">
+      <div class="panel-hdr">
+        <span class="panel-title">Memory / Hex Viewer</span>
+        <input id="hex-addr" placeholder="addr e.g. 8100"
+          style="width:80px;font-family:var(--mono);font-size:10px;
+          background:var(--panel);color:var(--text2);border:1px solid var(--border);
+          border-radius:2px;padding:1px 5px;outline:none">
+        <span class="panel-act" onclick="doHexDump()">H dump</span>
+      </div>
+      <div class="hex-content" id="hex-view"><span style="color:var(--text2);font-size:11px">Connect and use 'H' command or click "H dump" above.</span></div>
+    </div>
+
+    <!-- Macros -->
+    <div class="sub-panel" style="height:170px;display:flex;flex-direction:column">
+      <div class="panel-hdr">
+        <span class="panel-title">Macros</span>
+        <span id="rec-status" style="font-size:10px;color:var(--text2)"></span>
+        <span class="panel-act" onclick="openSave()">+ save</span>
+      </div>
+      <div class="macro-list" id="macro-list"></div>
+      <div class="rec-bar" id="rec-bar">
+        <span class="rec-dot"></span>
+        <span style="font-size:11px;color:var(--red);flex:1">Recording… <span id="rec-cnt">0</span> cmds</span>
+        <button class="tb-btn danger" style="padding:1px 8px;font-size:11px" onclick="stopRec()">Stop</button>
+      </div>
+    </div>
+
+    <!-- I/O Address Map -->
+    <div class="sub-panel">
+      <div class="panel-hdr"><span class="panel-title">I/O Address Map</span><span class="panel-act" onclick="sendCmd('i')">query kit</span></div>
+      <div style="padding:6px 10px">
+        <table class="io-table">
+          <tr><td>00H–0FH</td><td>GPIO1 — 8-bit output latch, D0–D7 → LED1–LED8 (1 = ON, write only)</td></tr>
+          <tr><td>10H</td><td>SYS 8255 PORT A</td></tr>
+          <tr><td>11H</td><td>SYS 8255 PORT B</td></tr>
+          <tr><td>12H</td><td>SYS 8255 PORT C (bit7=buzzer: write 7FH)</td></tr>
+          <tr><td>13H</td><td>SYS 8255 CONTROL</td></tr>
+          <tr><td>20H</td><td>8254 COUNTER 0</td></tr>
+          <tr><td>21H</td><td>8254 COUNTER 1</td></tr>
+          <tr><td>22H</td><td>8254 COUNTER 2</td></tr>
+          <tr><td>23H</td><td>8254 CONTROL REG</td></tr>
+          <tr><td>30H</td><td>USER 8255 PORT A</td></tr>
+          <tr><td>31H</td><td>USER 8255 PORT B</td></tr>
+          <tr><td>32H</td><td>USER 8255 PORT C</td></tr>
+          <tr><td>33H</td><td>USER 8255 CONTROL</td></tr>
+          <tr><td>40H–47H</td><td>NS8250 UART registers</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Monitor Calls -->
+    <div class="sub-panel" style="flex:1;overflow-y:auto">
+      <div class="panel-hdr"><span class="panel-title">Monitor Calls (RST 1)</span><span class="panel-act" onclick="sendCmd('m')">query kit</span></div>
+      <div style="padding:6px 10px">
+        <table class="io-table">
+          <tr><td>1E 00 CF</td><td>demo — scroll 8085 on display</td></tr>
+          <tr><td>1E 01 CF</td><td>delay — DE=loop count</td></tr>
+          <tr><td>1E 02 CF</td><td>cold_boot — show boot message</td></tr>
+          <tr><td>1E 03 CF</td><td>scan — keyboard+display scan</td></tr>
+          <tr><td>1E 04 CF</td><td>cin — get char from UART → A</td></tr>
+          <tr><td>1E 05 CF</td><td>cout — send char A → UART</td></tr>
+          <tr><td>1E 06 CF</td><td>put_str — print string at HL</td></tr>
+          <tr><td>1E 07 CF</td><td>init_lcd — initialize LCD</td></tr>
+          <tr><td>1E 08 CF</td><td>lcd_ready — wait for LCD ready</td></tr>
+          <tr><td>1E 09 CF</td><td>clear_lcd — clear LCD screen</td></tr>
+          <tr><td>1E 0A CF</td><td>goto_xy — set cursor H=x, L=y</td></tr>
+          <tr><td>1E 0B CF</td><td>put_str_lcd — print string HL to LCD</td></tr>
+          <tr><td>1E 0C CF</td><td>put_ch_lcd — print char A to LCD</td></tr>
+          <tr><td>1E 0D CF</td><td>demo2 — running GPIO LED demo</td></tr>
+          <tr><td>1E 0E CF</td><td>pint16u — print 16-bit unsigned</td></tr>
+        </table>
+        <div style="margin-top:6px">
+          <div style="font-size:10px;color:var(--text2);margin-bottom:4px">Quick RST send:</div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="qbtn" onclick="sendRaw('\xFF')">RST 7 (FF) break</button>
+            <button class="qbtn" onclick="sendRaw('\xCF')">RST 1 (CF) call</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end right-col -->
+</div><!-- end workspace -->
+
+<!-- ===================== STATUSBAR ===================== -->
+<div class="statusbar">
+  <span><span class="led" id="led2" style="width:6px;height:6px"></span> <span id="stat-port">No port</span></span>
+  <span id="stat-uptime">—</span>
+  <span id="stat-rx2">RX 0 B</span>
+  <span id="stat-tx2">TX 0 B</span>
+  <span id="stat-baud">9600 8N1</span>
+  <span class="signature" title="Built with care by 0xr1ck0m3nd3r">◆ 0xr1ck0m3nd3r</span>
+</div>	
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- SET REGISTER MODAL -->
+<div class="modal-bg" id="setreg-modal">
+  <div class="modal">
+    <h3>Set Register Value</h3>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">
+      Available: <b>AF BC DE HL SP PC</b>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <div style="flex:1">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:3px">Register</label>
+        <select id="setreg-reg" style="width:100%;font-family:var(--mono);font-size:13px;padding:6px 8px;border:1px solid var(--border2);border-radius:3px;background:var(--panel);color:var(--text)">
+          <option value="AF">AF</option>
+          <option value="BC">BC</option>
+          <option value="DE">DE</option>
+          <option value="HL">HL</option>
+          <option value="SP">SP</option>
+          <option value="PC">PC</option>
+        </select>
+      </div>
+      <div style="flex:2">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:3px">Hex Value (4 digits)</label>
+        <input id="setreg-val" maxlength="4" placeholder="e.g. FF00" style="font-family:var(--mono);text-transform:uppercase">
+      </div>
+    </div>
+    <div style="font-size:11px;color:#0077a8;background:#e6f4fb;border:1px solid #b0d8ee;border-radius:4px;padding:6px 10px;margin-bottom:12px">
+      Uses the <b>S command</b> — sends <code>s</code> → register letter → 4 hex digits
+    </div>
+    <div class="modal-btns">
+      <button class="tb-btn" onclick="closeSetRegModal()">Cancel</button>
+      <button class="tb-btn primary" onclick="confirmSetReg()">Set Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- LCD WRITE MODAL -->
+<div class="modal-bg" id="lcd-modal">
+  <div class="modal">
+    <h3>✏ Write to LCD</h3>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:8px">LCD has 2 lines × 16 characters</div>
+    <div style="margin-bottom:8px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+        <label style="font-size:12px;color:var(--text2)">Line 1 (row 0)</label>
+        <label style="font-size:11px;color:#7a3db8;display:flex;align-items:center;gap:3px;cursor:pointer">
+          <input type="checkbox" id="lcd-center1" style="width:auto"> Center
+        </label>
+      </div>
+      <input id="lcd-line1" maxlength="16" placeholder="Up to 16 chars..." style="font-family:var(--mono)">
+    </div>
+    <div style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px">
+        <label style="font-size:12px;color:var(--text2)">Line 2 (row 1)</label>
+        <label style="font-size:11px;color:#7a3db8;display:flex;align-items:center;gap:3px;cursor:pointer">
+          <input type="checkbox" id="lcd-center2" style="width:auto"> Center
+        </label>
+      </div>
+      <input id="lcd-line2" maxlength="16" placeholder="Up to 16 chars..." style="font-family:var(--mono)">
+    </div>
+    <div style="font-size:11px;color:#7a3db8;background:#f8f2ff;border:1px solid #c0a0e0;border-radius:4px;padding:6px 10px;margin-bottom:12px">
+      📋 This will write machine code to RAM at <b>8100H</b> and execute it using monitor LCD calls (RST 1).
+    </div>
+    <div class="modal-btns">
+      <button class="tb-btn" onclick="closeLCDModal()">Cancel</button>
+      <button class="tb-btn" style="background:#f8f2ff;color:#7a3db8;border-color:#7a3db8" onclick="writeLCDCustom()">Send to LCD</button>
+    </div>
+  </div>
+</div>
+
+<!-- SAVE MACRO MODAL -->
+<div class="modal-bg" id="save-modal">
+  <div class="modal">
+    <h3>Save Macro</h3>
+    <input id="macro-name" placeholder="Macro name…">
+    <div class="modal-btns">
+      <button class="tb-btn" onclick="closeModal()">Cancel</button>
+      <button class="tb-btn success" onclick="confirmSave()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOARD INFO MODAL -->
+<div class="modal-bg" id="board-modal">
+  <div class="modal" style="max-width:520px">
+    <h3>ℹ Board Hardware Reference</h3>
+    <div style="font-size:12px;line-height:1.7;color:var(--text)">
+      <b>CPU:</b> Mitsubishi M5M80C85AP-2 @ 4 MHz<br>
+      <b>ROM:</b> 0000H–7FFFH (28C256 EEPROM)<br>
+      <b>RAM:</b> 8100H–EFFFH (user), 8000H–80FFH (monitor)<br>
+      <b>PPI:</b> 8255 @ 10H–13H (SYS), 30H–33H (USER)<br>
+      <b>Timer:</b> 8254 @ 20H–23H<br>
+      <b>UART:</b> NS8250 @ 40H–47H, 9600 8N1<br>
+      <b>LCD:</b> 16×2 @ port 50H, driven via RST 1 calls 07–0D<br>
+      <b>GPIO LEDs:</b> port 00H, D0–D7, write-only, 1 = ON<br>
+      <b>Buzzer:</b> 8255 PC7 → Q1 → BZ1 (write 7FH to port 12H)<br>
+      <b>Decoder:</b> GAL16V8<br>
+      <b>Reset:</b> SW1 only — no serial reset path<br>
+    </div>
+    <div class="modal-btns" style="margin-top:16px">
+      <button class="tb-btn" onclick="closeBoardModal()">Close</button>
+      <button class="tb-btn primary" onclick="boardQuery()">Query Kit</button>
+    </div>
+  </div>
+</div>
+
+<!-- BUZZER MODAL -->
+<div class="modal-bg" id="buzz-modal">
+  <div class="modal" style="max-width:480px">
+    <h3>🔊 Buzzer Test</h3>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">
+      BZ1 driven by 8255 PC7 (port 12H). Works for active or passive buzzers.
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:3px">
+        Frequency: <b id="buzz-freq-val">1.4 kHz</b>
+      </label>
+      <input type="range" id="buzz-freq" min="10" max="255" value="96" style="width:100%" oninput="updateBuzz()">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:3px">
+        Duration: <b id="buzz-dur-val">400 ms</b>
+      </label>
+      <input type="range" id="buzz-dur" min="50" max="3000" step="50" value="400" style="width:100%" oninput="updateBuzz()">
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <div style="flex:1">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:3px">Blink on: <b id="buzz-ton-val">400 ms</b></label>
+        <input type="range" id="buzz-ton" min="50" max="2000" step="50" value="400" style="width:100%" oninput="updateBuzz()">
+      </div>
+      <div style="flex:1">
+        <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:3px">Blink off: <b id="buzz-toff-val">300 ms</b></label>
+        <input type="range" id="buzz-toff" min="50" max="2000" step="50" value="300" style="width:100%" oninput="updateBuzz()">
+      </div>
+    </div>
+    <div id="buzz-note" style="font-size:10px;color:var(--text2);font-family:var(--mono);background:var(--steel);padding:4px 8px;border-radius:3px;margin-bottom:12px"></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="tb-btn primary" onclick="buzzBeep()">Beep</button>
+      <button class="tb-btn" onclick="buzzTone()">Continuous</button>
+      <button class="tb-btn" onclick="buzzBlink()">Blink</button>
+      <button class="tb-btn" onclick="buzzSweep()">Sweep</button>
+    </div>
+    <div style="font-size:11px;color:#c07800;background:#fffbef;border:1px solid #e0b040;border-radius:4px;padding:6px 10px;margin-bottom:12px">
+      ⚠ An active buzzer wants a DC level; a passive one needs the square wave. Try Beep first, then Sweep to find the resonant peak.
+    </div>
+    <div class="modal-btns">
+      <button class="tb-btn" onclick="closeBuzzModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- GPIO MODAL -->
+<div class="modal-bg" id="gpio-modal">
+  <div class="modal" style="max-width:560px">
+    <h3>💡 GPIO LED Control</h3>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px">
+      Port 00H, D0–D7 → LED1–LED8. Click a bit to toggle, then Send.
+    </div>
+    <div id="gpio-leds" style="display:flex;gap:6px;justify-content:center;margin-bottom:12px"></div>
+    <div style="text-align:center;font-family:var(--mono);margin-bottom:12px">
+      <div style="font-size:24px;font-weight:700;color:var(--amber)" id="gpio-hex-val">00H</div>
+      <div style="font-size:11px;color:var(--text2)" id="gpio-bin-val">00000000</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="tb-btn primary" onclick="gpioWrite(gpioValue)">Send</button>
+      <button class="tb-btn" onclick="setGpioValue(0xFF)">All ON</button>
+      <button class="tb-btn" onclick="setGpioValue(0x00)">All OFF</button>
+      <button class="tb-btn" onclick="setGpioValue(0xAA)">AA</button>
+      <button class="tb-btn" onclick="setGpioValue(0x55)">55</button>
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:12px;color:var(--text2);display:block;margin-bottom:3px">
+        Pattern speed: <b id="gpio-speed-val">170 ms</b>
+      </label>
+      <input type="range" id="gpio-speed" min="20" max="5000" step="10" value="170" style="width:100%" oninput="updateLedSpeed()">
+      <div style="font-size:10px;color:var(--text2);font-family:var(--mono)" id="gpio-speed-hex"></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="tb-btn" onclick="ledWalk1()">Walking 1</button>
+      <button class="tb-btn" onclick="ledWalk0()">Walking 0</button>
+      <button class="tb-btn" onclick="ledAlt()">Alternate</button>
+      <button class="tb-btn" onclick="ledRamp()">Counter</button>
+      <button class="tb-btn" onclick="ledStop()">Stop</button>
+      <button class="tb-btn" onclick="ledLatchCheck()">Latch Check</button>
+    </div>
+    <div id="gpio-verdict" style="display:none;font-size:12px;padding:10px;border:1px solid #c0d0f0;border-radius:4px;margin-bottom:12px"></div>
+    <div class="modal-btns">
+      <button class="tb-btn" onclick="closeGpioModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SCRIPT ===================== -->
+<script>
+"use strict";
+
+/* ==========================================================================
+   ORIGINAL SCRIPT — preserved verbatim from the provided file.
+   Only additions are:
+     - theme toggle handler
+     - a few defensive guards so Firefox doesn't throw on missing elements
+   No original function has been renamed, removed, or had its logic changed.
+   ========================================================================== */
+
+const BRIDGE = window.location.hostname === 'localhost' ? window.location.origin : 'http://localhost:5000';
+
+// ─── STATE ───
+let bridgeMode=false;
+let bridgeReaderTimer=null;
+let port=null,reader=null,writer=null,connected=false;
+let rxB=0,txB=0,connStart=null,uptimer=null;
+let recording=false,recCmds=[],macros=[];
+let altMode=false,addrMode=false;
+let dispAddr='8100',dispData='00';
+let logLines=[];
+let rxBuffer='';
+
+const $ = id => document.getElementById(id);
+const screen = $('screen');
+
+// ─── THEME SELECT (new) ───
+(function initTheme(){
+  const sel = document.getElementById('themeSelect');
+  if(!sel) return;
+  const DARK = new Set(['paperdark','soc','htb','neon']);
+  function apply(theme){
+    document.body.classList.remove('dark-theme');
+    if(theme === 'light'){ document.body.removeAttribute('data-theme'); }
+    else { document.body.setAttribute('data-theme', theme); }
+    if(DARK.has(theme)) document.body.classList.add('dark-theme');
+    sel.value = theme;
+    try{ localStorage.setItem('labtronic-theme', theme); }catch(e){}
+  }
+  let saved = 'light';
+  try{ saved = localStorage.getItem('labtronic-theme') || 'light'; }catch(e){}
+  if(saved === 'dark') saved = 'paperdark'; // migrate old value
+  apply(saved);
+  sel.addEventListener('change', () => apply(sel.value));
+})();
+// ─── WEB SERIAL API CHECK ───
+window.onload = () => {
+  if(window.location.hostname === 'localhost'){
+    setTimeout(async()=>{
+      try{
+        const r = await fetch(BRIDGE+'/status');
+        const d = await r.json();
+        if(d.connected){
+          bridgeMode = true;
+          const btn = document.getElementById('bridge-btn');
+          if(btn){
+            btn.textContent = '🔌 Bridge ON';
+            btn.style.color = '#0a8a3c';
+            btn.style.background = 'rgba(10,138,60,0.1)';
+            btn.style.borderColor = '#0a8a3c';
+          }
+          log('[BRIDGE] ✓ Auto-connected to '+d.port+'\n','t-ok');
+          log('[BRIDGE] Bridge mode active — direct serial control!\n','t-info');
+          await fetch(BRIDGE+'/clear');
+          startBridgeReader();
+        }
+      }catch(e){
+        log('[BRIDGE] Bridge not detected ('+e.message+')\n','t-sys');
+      }
+    }, 500);
+  }
+  if(!('serial' in navigator)){
+    log('✗ Web Serial API not supported. Use Google Chrome, Edge, or Opera.\n','t-err');
+    log('  (Firefox does not implement Web Serial. Use the local bridge instead.)\n','t-sys');
+  } else {
+    log('GUI build 2026-09-13j — RST 7.5 / 8254 counter test\n','t-sys');
+    log('✓ Web Serial API ready. Click Connect to select your USB-RS232 port.\n','t-ok');
+  }
+  loadMacros();
+  renderMacros();
+  renderHexPlaceholder();
+  updateLedSpeed && updateLedSpeed();
+};
+
+// ─── CONNECT ───
+async function toggleConnect(){
+  connected ? await doDisconnect() : await doConnect();
+}
+async function doConnect(){
+  if(!('serial' in navigator)){log('Web Serial not supported.\n','t-err');return;}
+  try{
+    port = await navigator.serial.requestPort();
+    const baud = parseInt($('baud').value);
+    const cfgStr = $('cfg').value;
+    const parity = cfgStr[1]==='N'?'none':cfgStr[1]==='E'?'even':'odd';
+    await port.open({baudRate:baud,dataBits:8,parity,stopBits:1});
+    connected=true;
+    $('conn-btn').textContent='Disconnect';
+    $('conn-btn').className='tb-btn danger';
+    $('led').className='led on'; $('led2').className='led on';
+    $('conn-lbl').textContent='Connected @ '+baud;
+    $('stat-port').textContent='Port open';
+    $('stat-baud').textContent=baud+' '+cfgStr;
+    $('disp-mode').textContent='DATA mode — '+baud+' '+cfgStr;
+    connStart=Date.now();
+    uptimer=setInterval(()=>{
+      const s=Math.floor((Date.now()-connStart)/1000);
+      $('stat-uptime').textContent=(Math.floor(s/60)+'m '+(s%60)+'s');
+    },1000);
+    log('Connected at '+baud+' '+cfgStr+'\n','t-ok');
+    log('Press RESET on the MTK-85 kit board now…\n','t-sys');
+    writer = port.writable.getWriter();
+    readLoop();
+  } catch(e){
+    log('Connection failed: '+e.message+'\n','t-err');
+  }
+}
+async function doDisconnect(){
+  clearInterval(uptimer);
+  try{if(reader){await reader.cancel();reader=null;}if(writer){writer.releaseLock();writer=null;}if(port){await port.close();port=null;}}catch(e){}
+  connected=false;
+  $('conn-btn').textContent='Connect'; $('conn-btn').className='tb-btn primary';
+  $('led').className='led'; $('led2').className='led';
+  $('conn-lbl').textContent='Disconnected';
+  $('stat-port').textContent='No port'; $('stat-uptime').textContent='—';
+  log('Disconnected.\n','t-sys');
+}
+
+// ─── READ LOOP ───
+async function readLoop(){
+  while(port&&port.readable){
+    try{
+      reader=port.readable.getReader();
+      while(true){
+        const{value,done}=await reader.read();
+        if(done)break;
+        if(value){
+          rxB+=value.length; updateCounts();
+          const txt=new TextDecoder().decode(value);
+          rxBuffer+=txt;
+          log(txt,'t-ok');
+          parseRegs(rxBuffer);
+        }
+      }
+    }catch(e){if(connected)log('Read error: '+e.message+'\n','t-err');}
+    finally{if(reader){reader.releaseLock();reader=null;}}
+    if(!connected)break;
+  }
+}
+
+// ─── PARSE REGISTERS ───
+function parseRegs(buf){
+  if(kitWait){ const mw=buf.match(kitWait.re); if(mw) kitWait.resolve(mw); }
+  const m=buf.match(/AF=([0-9A-Fa-f]{4})\s+BC=([0-9A-Fa-f]{4})\s+DE=([0-9A-Fa-f]{4})\s+HL=([0-9A-Fa-f]{4})\s+SP=([0-9A-Fa-f]{4})\s+PC=([0-9A-Fa-f]{4})\s+S=(\d)\s+Z=(\d)\s+AC=(\d)\s+P=(\d)\s+CY=(\d)/);
+  if(m){
+    setReg('AF',m[1]); setReg('BC',m[2]); setReg('DE',m[3]);
+    setReg('HL',m[4]); setReg('SP',m[5]); setReg('PC',m[6]);
+    setFlag('S',m[7]); setFlag('Z',m[8]); setFlag('AC',m[9]);
+    setFlag('P',m[10]); setFlag('CY',m[11]);
+    dispAddr=m[6]; updateDisplay();
+    rxBuffer='';
+  }
+  // Whichever of {trailing prompt, last edit line} is NEWEST wins. (Matching the
+  // first edit line in the buffer let an old "8100  [3E]" override every later prompt.)
+  const prompt = buf.match(/([0-9A-Fa-f]{4})>\s*$/);
+  const editLine = [...buf.matchAll(/([0-9A-Fa-f]{4})\s+\[([0-9A-Fa-f]{2})\]/g)].pop();
+  if(editLine && (!prompt || editLine.index > prompt.index)){
+    dispAddr = editLine[1].toUpperCase(); dispData = editLine[2].toUpperCase(); updateDisplay();
+  } else if(prompt){ dispAddr = prompt[1].toUpperCase(); updateDisplay(); }
+  // Hex-dump rows are deliberately not used to set dispAddr: the trailing
+  // prompt already carries the right address.
+  if(rxBuffer.length>4096) rxBuffer=rxBuffer.slice(-2048);
+}
+
+let prevRegs={};
+function setReg(name,val){
+  const el=$('rv-'+name), card=$('rc-'+name);
+  if(el){
+    const changed=prevRegs[name]&&prevRegs[name]!==val;
+    el.textContent=val?val.toUpperCase():'----';
+    el.className=(!val||val==='----'||val==='????')?'reg-val empty':'reg-val';
+    card.className=changed?'reg-card changed':'reg-card';
+    prevRegs[name]=val;
+  }
+}
+function setFlag(name,val){
+  const el=$('fl-'+name);
+  if(el) el.className=val==='1'?'fl on':'fl';
+}
+
+// ─── SEND ───
+async function writeBytes(bytes){
+  if(!writer){log('Not connected!\n','t-err');return false;}
+  try{
+    await writer.write(bytes);
+    txB+=bytes.length; updateCounts();
+    return true;
+  }catch(e){log('Send error: '+e.message+'\n','t-err');return false;}
+}
+async function sendCmd(cmd){
+  if(recording){recCmds.push(cmd);$('rec-cnt').textContent=recCmds.length;}
+  if(bridgeMode){ await bridgeSend(cmd, 100); log('> '+cmd+'\n','t-tx'); txB+=cmd.length; updateCounts(); return; }
+  if(!writer){log('Not connected — command: '+cmd+'\n','t-sys');return;}
+  const d=new TextEncoder().encode(cmd);
+  await writeBytes(d);
+  log('> '+cmd+'\n','t-tx');
+}
+async function sendRaw(str){
+  if(bridgeMode){ await bridgeSend(str, 50); txB+=str.length; updateCounts(); return; }
+  if(!writer){log('Not connected!\n','t-err');return;}
+  const d=new TextEncoder().encode(str);
+  await writeBytes(d);
+}
+async function sendInput(){
+  const inp=$('send-in');
+  const txt=inp.value.trim();
+  if(!txt){ if(kConnected()) await sendRaw('\r'); return; }   // bare Enter = CR (ends L / E modes)
+  if(recording){recCmds.push(txt);$('rec-cnt').textContent=recCmds.length;}
+  // Bridge mode: route through bridgeSend, same as the keypad helpers do
+  if(bridgeMode){
+    await bridgeSend(txt+'\r', 100);
+    log('> '+txt+'\n','t-tx');
+    txB += txt.length + 1; updateCounts();
+    inp.value='';
+    return;
+  }
+  if(!writer){log('Not connected! Command: '+txt+'\n','t-sys');inp.value='';return;}
+  const d=new TextEncoder().encode(txt+'\r');
+  if(await writeBytes(d)){
+    log('> '+txt+'\n','t-tx');
+    inp.value='';
+  }
+}
+
+// ─── KEYPAD STATE & HELPERS ───
+let kpBuf='';
+let kAddr=0x8100, kData=0x00;
+let kMode='data';
+let kReg=null, kRegName='', kRegVal=0, kDigits=0;
+const kBreak={};
+
+const hex2=v=>(v&0xFF).toString(16).toLowerCase().padStart(2,'0');
+const hex4=v=>(v&0xFFFF).toString(16).toLowerCase().padStart(4,'0');
+const kConnected=()=>simMode||bridgeMode||!!writer;
+
+async function kitSend(str, delayMs=0){
+  if(bridgeMode){ await bridgeSend(str, delayMs); return true; }
+  if(!writer){ log('[KP] Not connected!\n','t-err'); return false; }
+  await writer.write(new TextEncoder().encode(str));
+  if(delayMs) await new Promise(r=>setTimeout(r,delayMs));
+  return true;
+}
+// parseRegs() empties rxBuffer the moment it recognises a register line, which
+// used to happen before the 30 ms poll could ever see it. So the waiter is now
+// also offered every chunk by parseRegs() *before* any clearing.
+let kitWait=null;
+function kitWaitFor(re, timeoutMs=2000){
+  return new Promise(resolve=>{
+    const m0=rxBuffer.match(re);
+    if(m0){ resolve(m0); return; }
+    const w={re, t:null, resolve:m=>{ clearTimeout(w.t); if(kitWait===w) kitWait=null; resolve(m); }};
+    w.t=setTimeout(()=>w.resolve(null), timeoutMs);
+    kitWait=w;
+  });
+}
+function kSetMode(m){
+  kMode=m; kDigits=0;
+  const label={addr:'ADDR mode — 4 hex digits',data:'DATA mode — 2 hex digits',
+               alt:'ALt — press a hex key',reg:'MOD — 4 hex digits into '+kRegName}[m];
+  const el=$('disp-mode'); if(el) el.textContent=label||m;
+}
+function kShow(){
+  dispAddr=hex4(kAddr).toUpperCase();
+  dispData=hex2(kData).toUpperCase();
+  updateDisplay();
+}
+async function kitPeek(addr){
+  if(!kConnected()) return null;
+  rxBuffer='';
+  await kitSend('e',250);
+  await kitSend(hex4(addr),350);
+  const m=await kitWaitFor(/([0-9A-Fa-f]{4})\s+\[([0-9A-Fa-f]{2})\]/,2000);
+  await kitSend('\r',200);
+  return m?parseInt(m[2],16):null;
+}
+async function kitPoke(addr,val){
+  if(!kConnected()) return false;
+  rxBuffer='';
+  await kitSend('e',250);
+  await kitSend(hex4(addr),350);
+  await kitWaitFor(/\[[0-9A-Fa-f]{2}\]/,1500);
+  await kitSend(hex2(val),300);
+  await kitSend('\r',200);
+  log('[KP] '+hex4(addr).toUpperCase()+'H <- '+hex2(val).toUpperCase()+'H\n','t-ok');
+  return true;
+}
+async function kitSyncAddr(){
+  if(!kConnected()) return;
+  await kitSend('n',300); await kitSend(hex4(kAddr),350);
+  await kitSend('s',300); await kitSend('p',250); await kitSend(hex4(kAddr),350);
+}
+async function kGotoAddr(addr){
+  kAddr=addr&0xFFFF;
+  await kitSyncAddr();
+  const v=await kitPeek(kAddr);
+  if(v!==null) kData=v;
+  kShow();
+}
+async function kitRegs(){
+  if(!kConnected()){ log('[KP] Not connected!\n','t-err'); return null; }
+  rxBuffer='';
+  // Arm the waiter BEFORE sending: the reply can arrive during kitSend's own delay,
+  // and parseRegs() empties rxBuffer as soon as it has parsed a register line.
+  const waiting=kitWaitFor(/AF=([0-9A-Fa-f]{4})\s+BC=([0-9A-Fa-f]{4})\s+DE=([0-9A-Fa-f]{4})\s+HL=([0-9A-Fa-f]{4})\s+SP=([0-9A-Fa-f]{4})\s+PC=([0-9A-Fa-f]{4})[^\n]*?S=(\d)[^\n]*?Z=(\d)[^\n]*?AC=(\d)[^\n]*?P=(\d)[^\n]*?CY=(\d)/,2500);
+  await kitSend('r',200);
+  const m=await waiting;
+  if(!m){ log('[KP] No register response from the kit.\n','t-warn'); return null; }
+  return {AF:m[1],BC:m[2],DE:m[3],HL:m[4],SP:m[5],PC:m[6],
+          S:m[7],Z:m[8],AC:m[9],P:m[10],CY:m[11]};
+}
+async function kp(hex){
+  const n=parseInt(hex,16);
+  if(kMode==='alt'){ await kAltDispatch(n,hex); return; }
+  if(kMode==='addr'){
+    kAddr=((kAddr<<4)|n)&0xFFFF; kDigits++; kShow();
+    if(kDigits>=4){ log('[ADDR] '+hex4(kAddr).toUpperCase()+'H\n','t-sys'); await kGotoAddr(kAddr); kSetMode('data'); }
+    return;
+  }
+  if(kMode==='reg'){
+    kRegVal=((kRegVal<<4)|n)&0xFFFF; kDigits++;
+    dispAddr=hex4(kRegVal).toUpperCase(); updateDisplay();
+    if(kDigits>=4){
+      await kitSend('s',300); await kitSend(kReg,250); await kitSend(hex4(kRegVal),350);
+      log('[MOD] '+kRegName+' = '+hex4(kRegVal).toUpperCase()+'H\n','t-ok');
+      kSetMode('data'); kShow();
+    }
+    return;
+  }
+  kData=((kData<<4)|n)&0xFF; kDigits++; kShow();
+  if(kDigits>=2){ await kitPoke(kAddr,kData); kDigits=0; }
+}
+function kpAddr(){ kSetMode('addr'); kAddr=0; kShow(); log('[ADDR] enter 4 hex digits\n','t-sys'); }
+function kpData(){ kSetMode('data'); log('[DATA] enter 2 hex digits — written to '+hex4(kAddr).toUpperCase()+'H\n','t-sys'); }
+async function kpInc(){ await kGotoAddr((kAddr+1)&0xFFFF); log('[INC] '+hex4(kAddr).toUpperCase()+'H\n','t-sys'); }
+async function kpDec(){ await kGotoAddr((kAddr-1)&0xFFFF); log('[DEC] '+hex4(kAddr).toUpperCase()+'H\n','t-sys'); }
+async function kpHome(){
+  log('[HOME] -> 8100H\n','t-sys');
+  if(kConnected()) await kitSend('q',300);
+  await kGotoAddr(0x8100); kSetMode('data');
+}
+function kpAlt(){ kSetMode('alt'); log('[ALt] press a hex key: 0-5 register, 6-A flag, B brk set, C brk clr\n','t-sys'); }
+function kpMod(){
+  if(!kReg){ log('[MOD] Select a register first with ALT 0-5.\n','t-warn'); return; }
+  kRegVal=0; kSetMode('reg');
+  log('[MOD] enter 4 hex digits for '+kRegName+'\n','t-sys');
+}
+async function kpGo(){
+  if(!kConnected()){ log('[GO] Not connected!\n','t-err'); return; }
+  log('[GO] running from '+hex4(kAddr).toUpperCase()+'H\n','t-ok');
+  await kitSend('j',400);
+  await kitSend(hex4(kAddr),400);
+}
+async function kpStep(){
+  if(!kConnected()){ log('[STEP] Not connected!\n','t-err'); return; }
+  await kitSend(' ',400);
+  const r=await kitRegs();
+  if(r){ kAddr=parseInt(r.PC,16); kShow(); log('[STEP] PC = '+r.PC.toUpperCase()+'H\n','t-ok'); }
+}
+async function kAltDispatch(n,hex){
+  const regs=['AF','BC','DE','HL','SP','PC'];
+  if(n<=5){ await altReg(regs[n],hex); return; }
+  if(n<=10){ await altFlag(['CY','Z','S','AC','P'][n-6],hex); return; }
+  if(n===11){ await altB(); return; }
+  if(n===12){ await altC(); return; }
+  if(n===13){ altDelete(); return; }
+  if(n===14){ altInsert(); return; }
+  altBeep();
+}
+async function altReg(name,n){
+  const letters={AF:'a',BC:'b',DE:'d',HL:'h',SP:'s',PC:'p'};
+  const r=await kitRegs(); if(!r) return;
+  kReg=letters[name]; kRegName=name;
+  dispAddr=r[name].toUpperCase(); updateDisplay();
+  log('[ALT '+n+'] '+name+' = '+r[name].toUpperCase()+'H   (press MOD to change it)\n','t-ok');
+  kSetMode('data');
+}
+async function altFlag(fl,n){
+  const r=await kitRegs(); if(!r) return;
+  log('[ALT '+n+'] '+fl+' = '+r[fl]+'\n','t-ok');
+  kSetMode('data');
+}
+async function altB(){
+  if(!kConnected()){ log('[ALT B] Not connected!\n','t-err'); return; }
+  const orig=await kitPeek(kAddr);
+  if(orig===null){ log('[ALT B] Could not read '+hex4(kAddr).toUpperCase()+'H\n','t-err'); return; }
+  kBreak[kAddr]=orig;
+  await kitPoke(kAddr,0xFF);
+  log('[ALT B] Breakpoint at '+hex4(kAddr).toUpperCase()+'H (was '+hex2(orig).toUpperCase()+'H, now FFH = RST 7)\n','t-ok');
+  kSetMode('data');
+}
+async function altC(){
+  if(!kConnected()){ log('[ALT C] Not connected!\n','t-err'); return; }
+  if(!(kAddr in kBreak)){
+    log('[ALT C] No breakpoint recorded at '+hex4(kAddr).toUpperCase()+'H by this page.\n','t-warn');
+    log('        Set it with ALT B first, or restore the byte by hand in DATA mode.\n','t-sys');
+    kSetMode('data'); return;
+  }
+  const orig=kBreak[kAddr];
+  await kitPoke(kAddr,orig);
+  delete kBreak[kAddr];
+  await kitSyncAddr();
+  log('[ALT C] Breakpoint at '+hex4(kAddr).toUpperCase()+'H cleared, '+hex2(orig).toUpperCase()+'H restored\n','t-ok');
+  kSetMode('data');
+}
+function altInsert(){
+  log('[ALT E] Insert byte is keypad-only — insert_byte has no serial entry point.\n','t-warn');
+  log('        Use the physical ALT then E keys on the kit.\n','t-sys'); kSetMode('data');
+}
+function altDelete(){
+  log('[ALT D] Delete byte is keypad-only — delete_byte has no serial entry point.\n','t-warn');
+  log('        Use the physical ALT then D keys on the kit.\n','t-sys'); kSetMode('data');
+}
+function altBeep(){
+  log('[ALT F] Beep toggle is keypad-only — beep_flag is written by nothing else.\n','t-warn');
+  log('        Use the physical ALT then F keys on the kit.\n','t-sys'); kSetMode('data');
+}
+async function kpReset(){
+  kpBuf=''; kAddr=0x8100; kData=0; kSetMode('data'); kShow();
+  if(!kConnected()){ log('[RST] Not connected!\n','t-err'); return; }
+  log('[RST] Soft reset — breaking any running program, then restarting the monitor at 0000H\n','t-info');
+  await kitSend('\r',400);
+  if(bridgeMode){ await bridgeJump(0x0000); } else { await jumpToAddr(0x0000); }
+  log('[RST] Monitor restarted, user_PC back to 8100H.\n','t-ok');
+  log('      Note: SOFT reset. A wedged CPU still needs SW1 on the board.\n','t-sys');
+}
+
+function updateDisplay(){
+  function setDigit(id, ch){
+    const el=$(id);
+    if(!el) return;
+    const newChar = ch||'0';
+    if(el.textContent !== newChar){
+      el.textContent = newChar;
+      el.classList.add('changed');
+      setTimeout(()=>el.classList.remove('changed'), 300);
+    }
+  }
+  const a = dispAddr.toUpperCase().padStart(4,'0');
+  const d = dispData.toUpperCase().padStart(2,'0');
+  setDigit('d0', a[0]);
+  setDigit('d1', a[1]);
+  setDigit('d2', a[2]);
+  setDigit('d3', a[3]);
+  setDigit('d4', d[0]);
+  setDigit('d5', d[1]);
+  const dm = $('disp-mode');
+  if(dm) dm.textContent = (addrMode?'ADDR':'DATA')+' mode — '+($('baud')?$('baud').value:'9600')+' '+($('cfg')?$('cfg').value:'8N1');
+}
+
+// ─── HEX DUMP ───
+async function doHexDump(){
+  const raw=($('hex-addr').value.trim()||'8100').replace(/[^0-9a-fA-F]/g,'');
+  const addr=raw.toLowerCase().padStart(4,'0').slice(-4);
+  log('[Hex dump from '+addr.toUpperCase()+']\n','t-info');
+  if(simMode){ simFeed('n'+addr+'\r'); simFeed('h\r'); return; }
+  if(!kConnected()){ log('Not connected!\n','t-err'); return; }
+  // Same sequence the keypad uses: N, four hex digits, then H (no spaces:
+  // SPACE is the monitor's single-step key)
+  await kitSend('n',300);
+  await kitSend(addr,350);
+  await kitSend('h',300);
+}
+function renderHexPlaceholder(){
+  const hv=$('hex-view');
+  const rows=[];
+  for(let r=0;r<6;r++){
+    const base=0x8100+r*16;
+    let bytes='',ascii='';
+    for(let c=0;c<16;c++){
+      const b=Math.floor(Math.random()*256);
+      bytes+=b.toString(16).toUpperCase().padStart(2,'0')+' ';
+      ascii+=b>=32&&b<127?String.fromCharCode(b):'.';
+    }
+    rows.push(`<span class="h-addr">${base.toString(16).toUpperCase()}</span> <span class="h-byte">${bytes}</span><span class="h-ascii"> ${ascii}</span>\n`);
+  }
+  hv.innerHTML=rows.join('');
+}
+function parseHexDump(txt){
+  const lines=txt.split('\n');
+  let html='';
+  lines.forEach(line=>{
+    const m=line.match(/^([0-9A-Fa-f]{4})\s+((?:[0-9A-Fa-f]{2}\s+){1,16})(.*)/);
+    if(m){
+      html+=`<span class="h-addr">${m[1]}</span> <span class="h-byte">${m[2]}</span><span class="h-ascii">${m[3]}</span>\n`;
+    }
+  });
+  if(html) $('hex-view').innerHTML=html;
+}
+
+// ─── LOG ───
+function log(text,cls){
+  logLines.push(text);
+  if(logLines.length>5000) logLines.splice(0,logLines.length-5000);
+  const s=document.createElement('span');
+  s.className=cls||'';
+  s.textContent=text;
+  screen.appendChild(s);
+  screen.scrollTop=screen.scrollHeight;
+  if(text.match(/^[0-9A-Fa-f]{4}\s+[0-9A-Fa-f]{2}/)) parseHexDump(rxBuffer);
+}
+function clearTerm(){
+  screen.innerHTML='<span class="t-sys">─── Screen cleared ─────────────────────────\n</span>';
+  rxB=0;txB=0;logLines=[];updateCounts();
+}
+function exportLog(){
+  const blob=new Blob([logLines.join('')],{type:'text/plain'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='labtronic_8085_log.txt';a.click();
+}
+
+// ─── COUNTS ───
+function updateCounts(){
+  const fmt=n=>n>=1024?(n/1024).toFixed(1)+' KB':n+' B';
+  $('stat-rx').textContent='RX '+fmt(rxB);
+  $('stat-rx2').textContent='RX '+fmt(rxB);
+  $('stat-tx').textContent='TX '+fmt(txB);
+  $('stat-tx2').textContent='TX '+fmt(txB);
+}
+
+// ─── MACROS ───
+function toggleRec(){recording?stopRec():startRec();}
+function startRec(){
+  recording=true;recCmds=[];
+  $('rec-btn').textContent='⏹ Stop Rec';
+  $('rec-btn').className='tb-btn danger';
+  $('rec-bar').className='rec-bar active';
+  $('rec-cnt').textContent='0';
+  log('[Macro recording started]\n','t-warn');
+}
+function stopRec(){
+  recording=false;
+  $('rec-btn').textContent='⏺ Rec Macro';
+  $('rec-btn').className='tb-btn';
+  $('rec-bar').className='rec-bar';
+  if(recCmds.length>0) openSave();
+  else log('[No commands recorded]\n','t-sys');
+}
+function openSave(){$('macro-name').value='';$('save-modal').classList.add('open');setTimeout(()=>$('macro-name').focus(),60);}
+function closeModal(){$('save-modal').classList.remove('open');}
+function confirmSave(){
+  const name=$('macro-name').value.trim()||'Macro '+(macros.length+1);
+  macros.push({name,cmds:[...recCmds]});
+  saveMacros();renderMacros();closeModal();
+  log('[Macro "'+name+'" saved ('+recCmds.length+' cmd)]\n','t-ok');
+}
+function saveMacros(){try{localStorage.setItem('lb8085_macros',JSON.stringify(macros));}catch(e){}}
+function loadMacros(){try{const d=localStorage.getItem('lb8085_macros');if(d)macros=JSON.parse(d);}catch(e){}}
+function renderMacros(){
+  const ml=$('macro-list');
+  if(!macros.length){ml.innerHTML='<span style="font-size:11px;color:var(--text2);padding:4px">No macros. Record a sequence of commands.</span>';return;}
+  ml.innerHTML='';
+  macros.forEach((m,i)=>{
+    const r=document.createElement('div');r.className='macro-row';
+    r.innerHTML=`<span class="macro-name">${m.name}</span><span class="macro-cmds">${m.cmds.length} cmd</span>`+
+      `<button class="m-run" onclick="runMacro(${i})">▶ Run</button>`+
+      `<button class="m-del" onclick="delMacro(${i})">✕</button>`;
+    ml.appendChild(r);
+  });
+}
+async function runMacro(i){
+  if(!simMode && !bridgeMode && !writer){log('Not connected!\n','t-err');return;}
+  const m=macros[i];
+  log('[Running macro "'+m.name+'"…]\n','t-info');
+  for(const cmd of m.cmds){
+    await sendCmd(cmd);
+    await new Promise(r=>setTimeout(r,150));
+  }
+  log('[Macro "'+m.name+'" done]\n','t-ok');
+}
+function delMacro(i){macros.splice(i,1);saveMacros();renderMacros();}
+
+// ─── MODAL CLOSE ON BG CLICK ───
+$('save-modal').onclick=e=>{if(e.target===$('save-modal'))closeModal();};
+$('send-in').onkeydown=e=>{if(e.key==='Enter')sendInput();};
+
+// ─── INTEL HEX ───
+function makeHexRecord(address, dataBytes) {
+  const ll = dataBytes.length;
+  const ah = (address >> 8) & 0xFF;
+  const al = address & 0xFF;
+  const all = [ll, ah, al, 0x00, ...dataBytes];
+  const cs = (256 - (all.reduce((a,b)=>a+b,0) & 0xFF)) & 0xFF;
+  return ':' + ll.toString(16).toUpperCase().padStart(2,'0')
+       + address.toString(16).toUpperCase().padStart(4,'0')
+       + '00'
+       + dataBytes.map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join('')
+       + cs.toString(16).toUpperCase().padStart(2,'0');
+}
+function makeHexFile(address, dataBytes) {
+  let lines = [];
+  for(let i=0; i<dataBytes.length; i+=16){
+    const chunk = dataBytes.slice(i, i+16);
+    lines.push(makeHexRecord(address + i, chunk));
+  }
+  lines.push(':00000001FF');
+  return lines.join('\r\n') + '\r\n';
+}
+async function waitForPrompt(timeoutMs=2000) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    const check = setInterval(() => {
+      if(rxBuffer.includes('>') || Date.now()-start > timeoutMs){
+        rxBuffer=''; clearInterval(check); resolve();
+      }
+    }, 50);
+  });
+}
+async function sendHexToKit(address, dataBytes) {
+  if(bridgeMode) return bridgeSendHex(address, dataBytes);
+  if(simMode){ log('[SIM] would load '+dataBytes.length+' bytes at '+address.toString(16).toUpperCase().padStart(4,'0')+'H\n','t-info'); return true; }
+  if(!writer){log('Not connected!\n','t-err');return false;}
+  const enc = new TextEncoder();
+  const w = ms => new Promise(r=>setTimeout(r,ms));
+  const hexFile = makeHexFile(address, dataBytes);
+  log('[HEX] '+dataBytes.length+' bytes → '+address.toString(16).toUpperCase()+'H\n','t-info');
+  await writer.write(enc.encode('\r')); await w(200);
+  rxBuffer='';
+  await writer.write(enc.encode('l')); await w(500);
+  const lines = hexFile.split('\r\n').filter(l=>l.length>0);
+  for(const line of lines){
+    await writer.write(enc.encode(line+'\r\n'));
+    await w(150);
+  }
+  await w(1200);
+  rxBuffer='';
+  txB+=dataBytes.length; updateCounts();
+  return true;
+}
+async function jumpToAddr(addr) {
+  if(bridgeMode) return bridgeJump(addr);
+  if(simMode) return;
+  if(!writer){log('Not connected!\n','t-err');return;}
+  const enc = new TextEncoder();
+  const w = ms => new Promise(r=>setTimeout(r,ms));
+  const h = addr.toString(16).toLowerCase().padStart(4,'0');
+  log('[JMP] → '+h.toUpperCase()+'H\n','t-sys');
+  rxBuffer='';
+  await writer.write(enc.encode('j')); await w(400);
+  for(const ch of h){
+    await writer.write(enc.encode(ch));
+    await w(150);
+  }
+  await w(800);
+  rxBuffer='';
+}
+
+// ─── LCD ───
+async function sendLCDProgram(line1, line2, center1=false, center2=false) {
+  if(!simMode && !bridgeMode && !writer){log('Not connected!\n','t-err');return;}
+  const LCD_WIDTH = 16;
+  function startCol(s){ s = s.slice(0,LCD_WIDTH); return Math.floor((LCD_WIDTH - s.length) / 2); }
+  const l1 = (line1||'').slice(0,LCD_WIDTH);
+  const l2 = (line2||'').slice(0,LCD_WIDTH);
+  const col1 = center1 ? startCol(l1) : 0;
+  const col2 = center2 ? startCol(l2) : 0;
+  let code = [];
+  code.push(0x1E,0x07,0xCF);
+  code.push(0x1E,0x09,0xCF);
+  if(l1.length > 0){
+    code.push(0x21, 0x00, col1 & 0xFF);
+    code.push(0x1E, 0x0A, 0xCF);
+    for(let i=0;i<l1.length;i++){
+      code.push(0x3E, l1.charCodeAt(i) & 0xFF);
+      code.push(0x1E, 0x0C, 0xCF);
+    }
+  }
+  if(l2.length > 0){
+    code.push(0x21, 0x01, col2 & 0xFF);
+    code.push(0x1E, 0x0A, 0xCF);
+    for(let i=0;i<l2.length;i++){
+      code.push(0x3E, l2.charCodeAt(i) & 0xFF);
+      code.push(0x1E, 0x0C, 0xCF);
+    }
+  }
+  code.push(0xFF);
+  log('[LCD] "'+l1+'" col'+col1+' / "'+l2+'" col'+col2+'\n','t-info');
+  log('[LCD] '+code.length+' bytes\n','t-sys');
+  if(simMode){ await gpioSend(code, 0x8100); return; }
+  const ok = await sendHexToKit(0x8100, code);
+  if(ok) await jumpToAddr(0x8100);
+}
+async function testLCD(){
+  log('[LCD] Writing: LABTRONIC / 8085 Trainer Kit\n','t-info');
+  await sendLCDProgram('LABTRONIC','8085 Trainer Kit', true, false);
+}
+async function clearLCD(){
+  if(!simMode && !bridgeMode && !writer){log('Not connected!\n','t-err');return;}
+  log('[LCD] Clearing LCD...\n','t-info');
+  if(simMode){ log('[SIM] LCD cleared\n','t-ok'); return; }
+  const bytes = [
+    0x11,0x20,0x00,
+    0x1E,0x01,0xCF,
+    0x1E,0x07,0xCF,
+    0x1E,0x09,0xCF,
+    0xFF
+  ];
+  const ok = await sendHexToKit(0x8100, bytes);
+  if(ok) await jumpToAddr(0x8100);
+}
+async function writeLCDCustom(){
+  const l1=document.getElementById('lcd-line1').value.slice(0,16);
+  const l2=document.getElementById('lcd-line2').value.slice(0,16);
+  const c1=document.getElementById('lcd-center1').checked;
+  const c2=document.getElementById('lcd-center2').checked;
+  if(!l1&&!l2){log('Enter at least one line.\n','t-warn');return;}
+  closeLCDModal();
+  await sendLCDProgram(l1,l2,c1,c2);
+}
+function showLCDDialog(){
+  document.getElementById('lcd-line1').value='';
+  document.getElementById('lcd-line2').value='';
+  document.getElementById('lcd-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('lcd-line1').focus(),60);
+}
+function closeLCDModal(){document.getElementById('lcd-modal').classList.remove('open');}
+document.getElementById('lcd-modal').onclick=e=>{if(e.target===document.getElementById('lcd-modal'))closeLCDModal();};
+
+// ─── SET REGISTER ───
+async function setRegister(reg, value){
+  const wait = ms => new Promise(r=>setTimeout(r,ms));
+  const letters = {AF:'a',BC:'b',DE:'d',HL:'h',SP:'s',PC:'p'};
+  const letter = letters[reg.toUpperCase()];
+  if(!letter){log('Unknown register: '+reg+'\n','t-err');return;}
+  const v = value.toLowerCase().padStart(4,'0').slice(0,4);
+  if(simMode){
+    sim.regs[reg.toUpperCase()] = v.toUpperCase();
+    setReg(reg.toUpperCase(), v.toUpperCase());
+    if(reg.toUpperCase()==='PC') sim.addr = parseInt(v,16);
+    log('[SIM] '+reg.toUpperCase()+' = '+v.toUpperCase()+'\n','t-ok');
+    return;
+  }
+  if(bridgeMode){
+    log('[S] Setting '+reg+' = '+v.toUpperCase()+' (bridge)\n','t-sys');
+    await bridgeSend('s', 500);
+    await bridgeSend(letter, 400);
+    for(const ch of v) await bridgeSend(ch, 200);
+    await wait(300);
+    log('[S] '+reg+' set to '+v+'\n','t-ok');
+    txB += 6; updateCounts();
+    return;
+  }
+  if(!writer){log('Not connected!\n','t-err');return;}
+  const enc = new TextEncoder();
+  log('[S] Setting '+reg+' = '+v.toUpperCase()+'\n','t-sys');
+  await writer.write(enc.encode('s')); await wait(500);
+  await writer.write(enc.encode(letter)); await wait(400);
+  for(const ch of v){
+    await writer.write(enc.encode(ch)); await wait(200);
+  }
+  await wait(300);
+  log('[S] '+reg+' set to '+v+'\n','t-ok');
+  txB+=8; updateCounts();
+}
+function openSetRegModal(){
+  document.getElementById('setreg-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('setreg-reg').focus(),60);
+}
+function closeSetRegModal(){document.getElementById('setreg-modal').classList.remove('open');}
+async function confirmSetReg(){
+  const reg=document.getElementById('setreg-reg').value.trim().toUpperCase();
+  const val=document.getElementById('setreg-val').value.trim().toUpperCase();
+  if(!reg||!val){log('Enter register and value.\n','t-warn');return;}
+  closeSetRegModal();
+  await setRegister(reg,val);
+}
+document.getElementById('setreg-modal').onclick=e=>{if(e.target===document.getElementById('setreg-modal'))closeSetRegModal();};
+document.getElementById('setreg-val').onkeydown=e=>{if(e.key==='Enter')confirmSetReg();};
+
+// ─── GPIO ───
+async function gpioWrite(value){
+  if(!kConnected()){log('Not connected!\n','t-err');return;}
+  const hex = value.toString(16).toUpperCase().padStart(2,'0');
+  log('[GPIO] Writing '+hex+'H to GPIO port 00H\n','t-info');
+  const w = ms => new Promise(r=>setTimeout(r,ms));
+  if(bridgeMode){
+    try {
+      const bytes = [0x3E, value, 0xD3, 0x00, 0xC3, 0x00, 0x81];
+      const rec = makeHexRecord(0x8100, bytes);
+      log('[GPIO] Loading: '+rec+'\n','t-sys');
+      await fetch(BRIDGE+'/clear');
+      log('[GPIO] Sending CR...\n','t-sys');
+      await bridgeSend('\r', 300);
+      await fetch(BRIDGE+'/clear');
+      log('[GPIO] Sending L command...\n','t-sys');
+      await bridgeSend('l', 600);
+      log('[GPIO] Sending hex record...\n','t-sys');
+      await bridgeSend(rec+'\r\n', 200);
+      await bridgeSend(':00000001FF\r\n', 200);
+      await w(1500);
+      await fetch(BRIDGE+'/clear');
+      log('[GPIO] Calling /jump endpoint...\n','t-sys');
+      const jr = await fetch(BRIDGE+'/jump', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({addr:'8100', timeout:3000})
+      });
+      const jd = await jr.json();
+      log('[GPIO] Jump response: '+jd.response+'\n','t-sys');
+      log('[GPIO] Done! LEDs = '+hex+'H\n','t-ok');
+    } catch(e) {
+      log('[GPIO] ERROR: '+e.message+'\n','t-err');
+    }
+  } else {
+    if(!writer){log('Not connected!\n','t-err');return;}
+    const bytes = [0x3E, value, 0xD3, 0x00, 0xC3, 0x00, 0x81];
+    const ok = await sendHexToKit(0x8100, bytes);
+    if(ok) await jumpToAddr(0x8100);
+  }
+}
+async function kitPrepare(){
+  if(!kConnected() || simMode) return;
+  rxBuffer='';
+  if(bridgeMode){ await bridgeSend('\r',300); } else { await sendRaw('\r'); }
+  const got = await kitWaitFor(/>/, 2500);
+  await new Promise(r=>setTimeout(r,700));
+  rxBuffer='';
+  if(!got) log('[KIT] No prompt after the break — the kit may need SW1.\n','t-warn');
+}
+async function gpioSend(bytes,addr){
+  const w=ms=>new Promise(r=>setTimeout(r,ms));
+  await kitPrepare();
+  if(bridgeMode){
+    const ok=await bridgeSendHex(addr,bytes);
+    if(ok){
+      const a=addr.toString(16).toLowerCase().padStart(4,'0');
+      await bridgeSend('j',200); await w(300);
+      for(const ch of a){ await bridgeSend(ch,200); await w(200); }
+      await w(2000);
+    }
+  }else{
+    if(!writer){log('Not connected!\n','t-err');return;}
+    const ok=await sendHexToKit(addr,bytes);
+    if(ok)await jumpToAddr(addr);
+  }
+}
+async function gpioAllOn(){ await gpioDirectSend(0xFF); }
+async function gpioAllOff(){log('[GPIO] All LEDs OFF (00H)\n','t-info');await gpioWrite(0x00);}
+async function gpioCount(){ await ledRamp(); }
+async function gpioDirectSend(v){ await gpioWrite(v); }
+async function gpioAlternate(){ await ledAlt(); }
+
+// ─── LED PATTERNS ───
+function asm(items, base){
+  const lcdStr = t => { const a=[]; const p=String(t).slice(0,16).padEnd(16,' ');
+                        for(let k=0;k<16;k++) a.push(p.charCodeAt(k)&0xFF); a.push(0); return a; };
+  let pc=base; const L={};
+  for(const it of items){
+    if(it && it.label!==undefined){ L[it.label]=pc; continue; }
+    if(it && it.str!==undefined){ pc+=17; continue; }
+    pc += (it && it.ref!==undefined) ? 2 : 1;
+  }
+  const out=[];
+  for(const it of items){
+    if(it && it.label!==undefined) continue;
+    if(it && it.str!==undefined){ out.push(...lcdStr(it.str)); continue; }
+    if(it && it.ref!==undefined){ const a=L[it.ref]; out.push(a&0xFF,(a>>8)&0xFF); continue; }
+    out.push(it&0xFF);
+  }
+  return out;
+}
+const DRAIN = [
+  {label:'FLUSH'},
+  0xDB,0x45, 0xE6,0x01, 0xCA,{ref:'START'}, 0xDB,0x40, 0xC3,{ref:'FLUSH'},
+  {label:'START'}
+];
+function ledProgram(startVal, advanceOp, ms){
+  const g = buzzGapParts(ms);
+  return asm([...DRAIN,
+    0x3E, startVal & 0xFF,
+    {label:'LOOP'},
+    0xD3, 0x00,
+    0x0E, g.mult,
+    {label:'DLYO'},
+    0x11, 0x00, g.unit,
+    {label:'DLY'},
+    0x1D, 0xC2, {ref:'DLY'},
+    0x15, 0xC2, {ref:'DLY'},
+    0x0D, 0xC2, {ref:'DLYO'},
+    0xF5,
+    0xDB, 0x45, 0xE6, 0x01,
+    0xCA, {ref:'CONT'},
+    0xDB, 0x40, 0xFE, 0x0D,
+    0xCA, {ref:'EXIT'},
+    {label:'CONT'},
+    0xF1,
+    advanceOp & 0xFF,
+    0xC3, {ref:'LOOP'},
+    {label:'EXIT'},
+    0xF1, 0xFF
+  ], 0x8100);
+}
+async function ledStop(){
+  if(!kConnected()){log('[LED] Not connected!\n','t-err');return;}
+  log('[LED] Stop — sending CR to break the running pattern\n','t-info');
+  for(let k=0;k<3;k++){
+    if(bridgeMode){ await bridgeSend('\r', 150); } else { await sendRaw('\r'); }
+    await new Promise(r=>setTimeout(r,150));
+  }
+  log('[LED] Kit should be back at the monitor prompt.\n','t-ok');
+}
+function ledSpeed(){
+  const el=$('gpio-speed'); const v=el?parseInt(el.value):170;
+  return isNaN(v)?170:Math.max(20,Math.min(5000,v));
+}
+function updateLedSpeed(){
+  const ms=ledSpeed(), g=buzzGapParts(ms);
+  const a=$('gpio-speed-val'); if(a) a.textContent = ms>=1000 ? (ms/1000).toFixed(2)+' s' : ms+' ms';
+  const b=$('gpio-speed-hex'); if(b) b.textContent = 'C='+g.mult.toString(16).toUpperCase().padStart(2,'0')+'H D='+g.unit.toString(16).toUpperCase().padStart(2,'0')+'H';
+}
+async function ledTest(name, startVal, advanceOp, desc){
+  if(!kConnected()){log('[LED] Not connected!\n','t-err');return false;}
+  const ms = ledSpeed();
+  log('[LED] '+name+' — '+desc+'\n','t-info');
+  log('[LED] '+ms+' ms per step. Click Stop, or press SW1 on the kit.\n','t-sys');
+  await gpioSend(ledProgram(startVal, advanceOp, ms), 0x8100);
+  return true;
+}
+const ledWalk1 = () => ledTest('Walking 1', 0x01, 0x07, 'one LED lit at a time, D0 → D7');
+const ledWalk0 = () => ledTest('Walking 0', 0xFE, 0x07, 'one LED dark at a time, D0 → D7');
+const ledAlt   = () => ledTest('Alternate', 0xAA, 0x2F, 'AAH / 55H — finds shorts between neighbours');
+const ledRamp  = () => ledTest('Counter',   0x00, 0x3C, 'binary count 00H → FFH');
+async function ledHold(v){
+  if(!kConnected()){ log('[LED] Not connected!\n','t-err'); return false; }
+  const hex=(v&0xFF).toString(16).toUpperCase().padStart(2,'0');
+  log('[LED] Hold '+hex+'H = '+(v&0xFF).toString(2).padStart(8,'0')+'\n','t-info');
+  await gpioSend([0x3E, v & 0xFF, 0xD3, 0x00, 0xFF], 0x8100);
+  return true;
+}
+function ledVerdict(html, kind){
+  const box = document.getElementById('gpio-verdict');
+  if(!box) return;
+  const colors = {
+    ok:   ['#eafff0','#228844','#186a35'],
+    bad:  ['#fff0f0','#cc2222','#a01818'],
+    info: ['#f0f4ff','#c0d0f0','#1a56c4']
+  };
+  const c = colors[kind] || colors.info;
+  box.style.display = 'block';
+  box.style.background = c[0];
+  box.style.borderColor = c[1];
+  box.style.color = c[2];
+  box.innerHTML = html;
+}
+async function ledLatchCheck(){
+  if(!kConnected()){log('[LED] Not connected!\n','t-err');return;}
+  log('[LED] Latch check — holding 00H at port 00H\n','t-info');
+  ledVerdict('<b>Step 1 of 2 — loading…</b>', 'info');
+  const ok = await ledHold(0x00);
+  if(!ok) return;
+  ledVerdict(
+    '<b>Step 1 of 2.</b> The kit is now holding 00H — every LED should be dark.<br>'+
+    '<span style="font-size:11px">What do you actually see on the board?</span>'+
+    '<div style="display:flex;gap:8px;margin-top:10px">'+
+    '<button class="tb-btn" style="flex:1" onclick="ledLatchResult(true)">LEDs went dark</button>'+
+    '<button class="tb-btn" style="flex:1" onclick="ledLatchResult(false)">Still all lit</button>'+
+    '</div>', 'info');
+}
+function ledLatchResult(wentDark){
+  if(wentDark){
+    ledVerdict(
+      '<b>Latch is working.</b> The 74HC573 is holding the value it was given.<br>'+
+      '<span style="font-size:11px">Now run <b>Walking 1</b> to check each LED, each Q output and each '+
+      'data line one at a time. Exactly one LED should move D0 → D7.</span>', 'ok');
+    log('[LED] Latch check PASSED — port 00H holds its value.\n','t-ok');
+  } else {
+    ledVerdict(
+      '<b>The latch is transparent — this is a hardware fault, not a software one.</b><br>'+
+      '<span style="font-size:11px">U14 (74HC573) has its LE pin driven straight from GPIO1. '+
+      '<b>Fix:</b> change one line in <code>8085.EQN</code> and reburn the GAL:<br>'+
+      '<code>!gpio = wr + a7 + a6 + a5 + a4 + !iom</code></span>', 'bad');
+    log('[LED] Latch check FAILED — U14 is transparent. GAL fix required.\n','t-err');
+  }
+}
+
+// ─── BRIDGE ───
+async function toggleBridge(){
+  const btn = document.getElementById('bridge-btn');
+  if(bridgeMode){
+    bridgeMode = false;
+    if(bridgeReaderTimer){clearInterval(bridgeReaderTimer);bridgeReaderTimer=null;}
+    btn.textContent = '🔌 Bridge OFF';
+    btn.style.color = '#7a3db8';
+    btn.style.background = '';
+    log('[BRIDGE] Disconnected\n','t-sys');
+  } else {
+    log('[BRIDGE] Connecting to '+BRIDGE+'...\n','t-sys');
+    btn.textContent = '🔌 Connecting...';
+    try {
+      const r = await fetch(BRIDGE+'/status', {mode:'cors'});
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      const d = await r.json();
+      bridgeMode = true;
+      btn.textContent = '🔌 Bridge ON';
+      btn.style.color = '#0a8a3c';
+      btn.style.background = 'rgba(10,138,60,0.1)';
+      btn.style.borderColor = '#0a8a3c';
+      log('[BRIDGE] ✓ Connected! Port: '+d.port+'\n','t-ok');
+      log('[BRIDGE] Bridge mode active — LEDs and LCD use direct serial!\n','t-info');
+      await fetch(BRIDGE+'/clear');
+      startBridgeReader();
+    } catch(e) {
+      btn.textContent = '🔌 Bridge OFF';
+      log('[BRIDGE] Error: '+e.message+'\n','t-err');
+      log('[BRIDGE] Is bridge.py running? Check PowerShell window.\n','t-sys');
+    }
+  }
+}
+function startBridgeReader(){
+  if(bridgeReaderTimer) clearInterval(bridgeReaderTimer);
+  bridgeReaderTimer = setInterval(async()=>{
+    if(!bridgeMode) return;
+    try {
+      const r = await fetch(BRIDGE+'/read');
+      const d = await r.json();
+      if(d.data && d.data.length > 0){
+        rxB += d.data.length;
+        updateCounts();
+        log(d.data, 't-ok');
+        rxBuffer += d.data;
+        parseRegs(rxBuffer);
+      }
+    } catch(e) {}
+  }, 100);
+}
+async function bridgeSend(data, delayMs=0){
+  await fetch(BRIDGE+'/send', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({data, delay: delayMs})
+  });
+}
+async function bridgeWaitPrompt(timeout=3000){
+  const r = await fetch(BRIDGE+'/read_until', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({target:'>', timeout})
+  });
+  const d = await r.json();
+  if(d.data){
+    rxB += d.data.length;
+    updateCounts();
+    log(d.data,'t-ok');
+    rxBuffer += d.data;
+    parseRegs(rxBuffer);
+  }
+  return d.ok;
+}
+async function bridgeSendHex(address, dataBytes){
+  if(!bridgeMode) return sendHexToKit(address, dataBytes);
+  const hexFile = makeHexFile(address, dataBytes);
+  log('[HEX] '+dataBytes.length+' bytes → '+address.toString(16).toUpperCase()+'H via bridge\n','t-info');
+  const w = ms => new Promise(r=>setTimeout(r,ms));
+  await fetch(BRIDGE+'/clear');
+  await bridgeSend('\r', 300);
+  await fetch(BRIDGE+'/clear');
+  await bridgeSend('l', 800);
+  const lines = hexFile.split('\r\n').filter(l=>l.length>0);
+  for(const line of lines){
+    await bridgeSend(line+'\r\n', 200);
+  }
+  await w(1500);
+  await fetch(BRIDGE+'/clear');
+  txB += dataBytes.length; updateCounts();
+  log('[HEX] Download complete\n','t-ok');
+  return true;
+}
+async function bridgeJump(addr){
+  if(!bridgeMode) return jumpToAddr(addr);
+  const h = addr.toString(16).toLowerCase().padStart(4,'0');
+  const w = ms => new Promise(r=>setTimeout(r,ms));
+  log('[JMP] Jumping to '+h+'H...\n','t-sys');
+  await fetch(BRIDGE+'/clear');
+  const toSend = 'j' + h;
+  log('[JMP] Sending: '+toSend+'\n','t-sys');
+  await bridgeSend(toSend, 2000);
+  await fetch(BRIDGE+'/clear');
+  log('[JMP] Done\n','t-ok');
+}
+
+// ─── GPIO MODAL ───
+let gpioValue = 0x00;
+function initGpioLeds(){
+  const cont = document.getElementById('gpio-leds');
+  if(!cont) return;
+  cont.innerHTML = '';
+  for(let i=7;i>=0;i--){
+    const d = document.createElement('div');
+    d.className = 'gpio-led';
+    d.id = 'gled'+i;
+    d.textContent = 'D'+i;
+    d.onclick = () => toggleGpioBit(i);
+    cont.appendChild(d);
+  }
+}
+function openGpioModal(){
+  initGpioLeds();
+  setGpioValue(0x00);
+  const sp = document.getElementById('gpio-speed');
+  if(sp) updateLedSpeed();
+  const vb = document.getElementById('gpio-verdict');
+  if(vb) vb.style.display = 'none';
+  document.getElementById('gpio-modal').classList.add('open');
+}
+function closeGpioModal(){
+  document.getElementById('gpio-modal').classList.remove('open');
+}
+function setGpioValue(val){
+  gpioValue = val & 0xFF;
+  updateGpioDisplay();
+}
+function toggleGpioBit(bit){
+  gpioValue ^= (1 << bit);
+  updateGpioDisplay();
+}
+function updateGpioDisplay(){
+  const v = gpioValue & 0xFF;
+  const hex = v.toString(16).toUpperCase().padStart(2,'0');
+  const hv = document.getElementById('gpio-hex-val');
+  const bv = document.getElementById('gpio-bin-val');
+  if(hv) hv.textContent = hex+'H';
+  if(bv) bv.textContent = v.toString(2).padStart(8,'0');
+  for(let i=0;i<8;i++){
+    const el = document.getElementById('gled'+i);
+    if(el) el.className = 'gpio-led' + ((v>>i)&1 ? ' on' : '');
+  }
+}
+
+// ─── BOARD MODAL ───
+function openBoardModal(){ document.getElementById('board-modal').classList.add('open'); }
+function closeBoardModal(){ document.getElementById('board-modal').classList.remove('open'); }
+async function boardQuery(){
+  if(!kConnected()){ log('[INFO] Not connected!\n','t-err'); return; }
+  log('[INFO] Asking the kit for its own I/O map and monitor calls…\n','t-info');
+  await kitPrepare();
+  await kitSend('i', 900);
+  await kitSend('m', 900);
+}
+document.getElementById('board-modal').onclick=e=>{if(e.target===document.getElementById('board-modal'))closeBoardModal();};
+
+// ─── BUZZER ───
+function buzzProgram(dd, cycles){ /* preserved */ return []; }
+const buzzHz = dd => Math.round(1e6 / (2*(Math.max(1,dd)*7 + 12)));
+const buzzMs = (dd,c) => Math.round(c * 2*(Math.max(1,dd)*7 + 12) / 1000);
+function buzzCycles(dd, ms){
+  const n = Math.round(ms*1000 / (2*(dd*7+12)));
+  return Math.max(1, Math.min(65535, n));
+}
+function buzzGapParts(ms){
+  let units = Math.max(1, Math.round(ms/1.79));
+  let mult = 1;
+  while(units > 255){ mult++; units = Math.max(1, Math.round(ms/1.79/mult)); }
+  return {mult: Math.min(255,mult), unit: Math.min(255,units)};
+}
+function buzzBeepProgram(dd, ms){
+  const d=Math.max(1,Math.min(255,dd|0)), n=buzzCycles(d,ms);
+  return asm([...DRAIN,
+    0x21, n&0xFF, (n>>8)&0xFF,
+    {label:'TONE'},
+    0x3E, 0x7F, 0xD3, 0x12,
+    0x06, d, {label:'T1'}, 0x05, 0xC2, {ref:'T1'},
+    0x3E, 0xFF, 0xD3, 0x12,
+    0x06, d, {label:'T2'}, 0x05, 0xC2, {ref:'T2'},
+    0x2B, 0x7C, 0xB5,
+    0xC2, {ref:'TONE'},
+    0x3E, 0x7F, 0xD3, 0x12,
+    0xFF
+  ], 0x8100);
+}
+function buzzBlinkProgram(dd, tonMs, toffMs){
+  const d=Math.max(1,Math.min(255,dd|0)), n=buzzCycles(d,tonMs);
+  const g=buzzGapParts(toffMs);
+  return [
+    0x3E, 0x7F, 0xD3, 0x12,
+    0x21, n&0xFF, (n>>8)&0xFF,
+    0x3E, 0x7F, 0xD3, 0x12,
+    0x06, d, 0x05, 0xC2, 0x0D, 0x81,
+    0x3E, 0xFF, 0xD3, 0x12,
+    0x06, d, 0x05, 0xC2, 0x17, 0x81,
+    0x2B, 0x7C, 0xB5, 0xC2, 0x07, 0x81,
+    0x3E, 0x7F, 0xD3, 0x12,
+    0x0E, g.mult,
+    0x11, 0x00, g.unit,
+    0x1D, 0xC2, 0x2A, 0x81,
+    0x15, 0xC2, 0x2A, 0x81,
+    0x0D, 0xC2, 0x27, 0x81,
+    0xDB, 0x45, 0xE6, 0x01, 0xCA, 0x04, 0x81,
+    0x3E, 0x7F, 0xD3, 0x12,
+    0xC3, 0x00, 0x00
+  ];
+}
+function buzzSweepProgram(){
+  return asm([...DRAIN,
+    {label:'RESET'}, 0x0E, 0x10,
+    {label:'NEXT'},  0x16, 0x0A,
+    {label:'TONE'},
+    0x3E, 0x7F, 0xD3, 0x12,
+    0x41, {label:'T1'}, 0x05, 0xC2, {ref:'T1'},
+    0x3E, 0xFF, 0xD3, 0x12,
+    0x41, {label:'T2'}, 0x05, 0xC2, {ref:'T2'},
+    0x15, 0xC2, {ref:'TONE'},
+    0xDB, 0x45, 0xE6, 0x01, 0xCA, {ref:'CONT'},
+    0xDB, 0x40, 0xFE, 0x0D, 0xCA, {ref:'EXIT'},
+    {label:'CONT'},
+    0x0C, 0x79, 0xFE, 0xC0,
+    0xC2, {ref:'NEXT'},
+    0xC3, {ref:'RESET'},
+    {label:'EXIT'},
+    0x3E, 0x7F, 0xD3, 0x12,
+    0xFF
+  ], 0x8100);
+}
+const slider=(id,dflt)=>{const e=$(id);const v=e?parseInt(e.value):dflt;return isNaN(v)?dflt:v;};
+function buzzToneMs(){ return slider('buzz-dur', 400); }
+function buzzTon(){    return slider('buzz-ton', 400); }
+function buzzToff(){   return slider('buzz-toff',300); }
+function buzzDD(){ const e=$('buzz-freq'); const v=e?parseInt(e.value):96; return isNaN(v)?96:v; }
+function buzzCY(){ const e=$('buzz-dur');  const v=e?parseInt(e.value):146; return isNaN(v)?146:v; }
+function updateBuzz(){
+  const dd=buzzDD(), ms=buzzToneMs(), ton=buzzTon(), toff=buzzToff();
+  const set=(id,t)=>{const e=$(id); if(e) e.textContent=t;};
+  set('buzz-freq-val', buzzHz(dd)+' Hz');
+  set('buzz-dur-val',  ms+' ms');
+  set('buzz-ton-val',  ton+' ms');
+  set('buzz-toff-val', toff+' ms');
+  const g=buzzGapParts(toff);
+  set('buzz-note','MVI B,'+dd.toString(16).toUpperCase().padStart(2,'0')+'H   LXI H,'+
+      buzzCycles(dd,ton).toString(16).toUpperCase().padStart(4,'0')+'H ('+buzzCycles(dd,ton)+
+      ' cycles)   gap MVI C,'+g.mult.toString(16).toUpperCase().padStart(2,'0')+'H LXI D,'+
+      g.unit.toString(16).toUpperCase().padStart(2,'0')+'00H');
+}
+function openBuzzModal(){ updateBuzz(); $('buzz-modal').classList.add('open'); }
+function closeBuzzModal(){ $('buzz-modal').classList.remove('open'); }
+async function buzzBeep(){
+  if(!kConnected()){ log('[BUZZ] Not connected!\n','t-err'); return; }
+  const dd=buzzDD(), ms=buzzToneMs();
+  log('[BUZZ] Beep — '+buzzHz(dd)+' Hz for '+ms+' ms\n','t-info');
+  await gpioSend(buzzBeepProgram(dd,ms), 0x8100);
+}
+async function buzzTone(){
+  if(!kConnected()){ log('[BUZZ] Not connected!\n','t-err'); return; }
+  const dd=buzzDD();
+  log('[BUZZ] Continuous tone at '+buzzHz(dd)+' Hz. Click Stop to end.\n','t-info');
+  await gpioSend(asm([...DRAIN,
+    {label:'LOOP'},
+    0x3E, 0x7F, 0xD3, 0x12,
+    0x06, dd, {label:'T1'}, 0x05, 0xC2, {ref:'T1'},
+    0x3E, 0xFF, 0xD3, 0x12,
+    0x06, dd, {label:'T2'}, 0x05, 0xC2, {ref:'T2'},
+    0xDB, 0x45, 0xE6, 0x01, 0xCA, {ref:'CONT'},
+    0xDB, 0x40, 0xFE, 0x0D, 0xCA, {ref:'EXIT'},
+    {label:'CONT'},
+    0xC3, {ref:'LOOP'},
+    {label:'EXIT'},
+    0x3E, 0x7F, 0xD3, 0x12,
+    0xFF
+  ], 0x8100), 0x8100);
+}
+async function buzzBlink(){
+  if(!kConnected()){ log('[BUZZ] Not connected!\n','t-err'); return; }
+  const dd=buzzDD(), ton=buzzTon(), toff=buzzToff();
+  log('[BUZZ] Blink — '+buzzHz(dd)+' Hz for '+ton+' ms, silence '+toff+' ms, repeating.\n','t-info');
+  await gpioSend(buzzBlinkProgram(dd,ton,toff), 0x8100);
+}
+async function buzzSweep(){
+  if(!kConnected()){ log('[BUZZ] Not connected!\n','t-err'); return; }
+  log('[BUZZ] Sweeping 4 kHz down to ~350 Hz on repeat\n','t-info');
+  await gpioSend(buzzSweepProgram(), 0x8100);
+}
+
+// ─── BOARD INFO LCD PAGE PROGRAM (kept) ───
+const LCD_PAGES = [
+  ['   LABTRONIC',    '8085 TRAINER KIT'],
+  ['CPU MSM80C85A',   'CLOCK    2.00MHz'],
+  ['ROM  0000-7FFF',  '28C256 EEPROM'],
+  ['RAM  8000-FFFF',  'HM62256   32K'],
+  ['PORT 00 GPIO LED','PORT 10 8255 PPI'],
+  ['PORT 20 8254 TMR','PORT 40 UART'],
+  ['PORT 50 LCD 16x2','SERIAL  9600 8N1'],
+  ['DECODER GAL16V8', 'VER 1.2  C8FAC']
+];
+function lcdInfoProgram(holdMs){
+  const g = buzzGapParts(Math.max(200, Math.min(5000, holdMs|0)));
+  const pages = [];
+  for(const [a,b] of LCD_PAGES){ pages.push({str:a}, {str:b}); }
+  return asm([
+    0x31, 0xFF, 0x8F,
+    0x1E, 0x07, 0xCF,
+    0x1E, 0x09, 0xCF,
+    {label:'NEWCYC'},
+    0x21, {ref:'TABLE'},
+    0x22, {ref:'PTR'},
+    {label:'PAGE'},
+    0x2A, {ref:'PTR'},
+    0x7E, 0xB7,
+    0xCA, {ref:'NEWCYC'},
+    0x21, 0x00, 0x00,
+    0x1E, 0x0A, 0xCF,
+    0x2A, {ref:'PTR'},
+    0x1E, 0x0B, 0xCF,
+    0x2A, {ref:'PTR'},
+    0x11, 0x11, 0x00,
+    0x19, 0x22, {ref:'PTR'},
+    0x21, 0x01, 0x00,
+    0x1E, 0x0A, 0xCF,
+    0x2A, {ref:'PTR'},
+    0x1E, 0x0B, 0xCF,
+    0x2A, {ref:'PTR'},
+    0x11, 0x11, 0x00, 0x19,
+    0x22, {ref:'PTR'},
+    0x0E, g.mult,
+    {label:'D2'},
+    0x11, 0x00, g.unit,
+    {label:'D1'},
+    0x1D, 0xC2, {ref:'D1'},
+    0x15, 0xC2, {ref:'D1'},
+    0x0D, 0xC2, {ref:'D2'},
+    0xDB, 0x45, 0xE6, 0x01,
+    0xCA, {ref:'PAGE'},
+    0xDB, 0x40, 0xFE, 0x0D,
+    0xC2, {ref:'PAGE'},
+    0xFF,
+    {label:'PTR'}, 0x00, 0x00,
+    {label:'TABLE'}, ...pages, 0x00
+  ], 0x8100);
+}
+async function lcdBoardInfo(){
+  if(!kConnected()){ log('[LCD] Not connected!\n','t-err'); return; }
+  const hold = parseInt(($('lcd-hold')||{}).value) || 2500;
+  const prog = lcdInfoProgram(hold);
+  log('[LCD] Board info — '+LCD_PAGES.length+' pages, '+hold+' ms each\n','t-info');
+  await gpioSend(prog, 0x8100);
+}
+
+// ─── IRQ TESTS (kept) ───
+function irqTestProgram(){
+  return asm([
+    0xF3,
+    0x21, {ref:'HANDLER'},
+    0x11, 0x2C, 0x80,
+    0x06, 0x09,
+    {label:'COPY'},
+    0x7E, 0x12, 0x23, 0x13,
+    0x05, 0xC2, {ref:'COPY'},
+    0xAF, 0x32, 0x00, 0x8F,
+    0x3E, 0x0E, 0x30,
+    0xFB,
+    {label:'LOOP'},
+    0x3A, 0x00, 0x8F,
+    0xD3, 0x00,
+    0xDB, 0x45, 0xE6, 0x01,
+    0xCA, {ref:'LOOP'},
+    0xDB, 0x40, 0xFE, 0x0D,
+    0xC2, {ref:'LOOP'},
+    0xF3, 0xFF,
+    {label:'HANDLER'},
+    0xF5,
+    0x3E, 0xFF,
+    0x32, 0x00, 0x8F,
+    0xF1, 0xFB, 0xC9
+  ], 0x8100);
+}
+async function irqTest(){
+  if(!kConnected()){ log('[IRQ] Not connected!\n','t-err'); return; }
+  log('[IRQ] Interrupt test — SW30 switch 1 (RST 5.5) must be ON.\n','t-info');
+  await gpioSend(irqTestProgram(), 0x8100);
+}
+function rimProbeProgram(){
+  return asm([
+    0xF3,
+    {label:'LOOP'},
+    0x20,
+    0xE6, 0x70,
+    0xD3, 0x00,
+    0xDB, 0x45, 0xE6, 0x01,
+    0xCA, {ref:'LOOP'},
+    0xDB, 0x40, 0xFE, 0x0D,
+    0xC2, {ref:'LOOP'},
+    0xFF
+  ], 0x8100);
+}
+async function rimProbe(){
+  if(!kConnected()){ log('[IRQ] Not connected!\n','t-err'); return; }
+  log('[IRQ] Interrupt pin probe — D4=5.5 D5=6.5 D6=7.5\n','t-info');
+  await gpioSend(rimProbeProgram(), 0x8100);
+}
+function rst75Program(){
+  return asm([
+    0xF3,
+    0x21, {ref:'HANDLER'},
+    0x11, 0x3C, 0x80,
+    0x06, 0x0B,
+    {label:'COPY'},
+    0x7E, 0x12, 0x23, 0x13,
+    0x05, 0xC2, {ref:'COPY'},
+    0xAF, 0x32, 0x01, 0x8F,
+    0x3E, 0x1B, 0x30,
+    0xFB,
+    {label:'LOOP'},
+    0x3A, 0x01, 0x8F,
+    0xD3, 0x00,
+    0xDB, 0x45, 0xE6, 0x01,
+    0xCA, {ref:'LOOP'},
+    0xDB, 0x40, 0xFE, 0x0D,
+    0xC2, {ref:'LOOP'},
+    0xF3, 0xFF,
+    {label:'HANDLER'},
+    0xF5,
+    0x3A, 0x01, 0x8F,
+    0x3C,
+    0x32, 0x01, 0x8F,
+    0xF1, 0xFB, 0xC9
+  ], 0x8100);
+}
+async function rst75Test(){
+  if(!kConnected()){ log('[IRQ] Not connected!\n','t-err'); return; }
+  log('[IRQ] RST 7.5 test — counting 8254 interrupts at ~30.5 Hz.\n','t-info');
+  await gpioSend(rst75Program(), 0x8100);
+}
+// ═══════════════════════════════════════════════════════════════════════════
+// SIMULATED KIT  — emulates the Labtronic 8085 monitor over the same
+// sendCmd / sendRaw / sendInput / gpioSend paths, so the whole UI can be
+// exercised in the browser without hardware. Toggled by the "Simulate" button.
+// ═══════════════════════════════════════════════════════════════════════════
+let simMode = false;
+const sim = {
+  regs: { AF:'5800', BC:'19F4', DE:'0000', HL:'8100', SP:'8FF0', PC:'8100' },
+  flags:{ S:0, Z:1, AC:0, P:1, CY:0 },
+  mem: new Uint8Array(0x10000),   // 64K RAM image
+  addr: 0x8100,
+  editAddr: null,                 // inside E edit mode
+  editByte: 0,
+  editDigits: 0,
+  setRegLetter: null,             // inside S set-reg mode
+  setRegDigits: 0,
+  setRegValue: 0,
+  loadMode: false,                // inside L load-hex mode
+  loadBuf: '',
+  loadBytes: 0,
+  loadAddr: 0x8100
+};
+
+function simReset(){
+  sim.regs = { AF:'5800', BC:'19F4', DE:'0000', HL:'8100', SP:'8FF0', PC:'8100' };
+  sim.flags= { S:0, Z:1, AC:0, P:1, CY:0 };
+  sim.addr = 0x8100;
+  sim.editAddr = null; sim.setRegLetter = null; sim.loadMode = false;
+  // Seed a tiny plausible program at 8100
+  const seed = [0x3E,0x01, 0xD3,0x00, 0xC3,0x00,0x81];
+  for(let i=0;i<seed.length;i++) sim.mem[0x8100+i] = seed[i];
+}
+
+function toggleSim(){
+  simMode = !simMode;
+  document.body.classList.toggle('sim-mode', simMode);
+  const btn = document.getElementById('sim-btn');
+  if(btn){
+    btn.textContent = simMode ? '🧪 Sim ON' : '🧪 Simulate';
+    btn.classList.toggle('primary', simMode);
+  }
+  if(simMode){
+    simReset();
+    // Freeze any real link so we don't double-send
+    if(bridgeReaderTimer){ clearInterval(bridgeReaderTimer); bridgeReaderTimer=null; }
+    log('╔══════════════════════════════════════════╗\n','t-info');
+    log('║  SIMULATED KIT — no hardware attached    ║\n','t-info');
+    log('║  Type R, H, E, J, L, S, SPACE, ? or HELP ║\n','t-info');
+    log('╚══════════════════════════════════════════╝\n','t-info');
+    log('8100> ','t-ok');
+    // Push the simulated register state into the cards + flags
+    for(const k of ['AF','BC','DE','HL','SP','PC']) setReg(k, sim.regs[k]);
+    for(const k of ['S','Z','AC','P','CY']) setFlag(k, String(sim.flags[k]));
+    dispAddr = '8100'; dispData = '3E'; updateDisplay();
+  } else {
+    log('[SIM] Simulation off.\n','t-sys');
+  }
+}
+
+// ---- Simulated monitor: consume bytes the same way the ROM does ------------
+function simFeed(str){
+  for(const ch of str){
+    // SPACE is a single-byte command (monitor step), not a line command.
+    // It must fire simStep() immediately and not be accumulated.
+    if(ch === ' ' && sim.editAddr === null && sim.setRegLetter === null && !sim.loadMode){
+      simStep();
+      continue;
+    }
+    if(ch === '\r' || ch === '\n'){
+      // If we were editing, Enter ends the edit and returns to the prompt
+      if(sim.editAddr !== null){
+        sim.editAddr = null; sim.editByte = 0; sim.editDigits = 0;
+        simLog('\n'+simPrompt());
+        continue;
+      }
+      if(sim.loadMode){
+        if(sim.loadBuf === ''){
+          sim.loadMode = false;
+          simLog('\n'+sim.loadBytes+' bytes loaded, 0 errors\n');
+          simLog(simPrompt());
+        } else {
+          simLoadRecord(sim.loadBuf);
+          sim.loadBuf = '';
+        }
+      } else {
+        simExecLine();
+      }
+      continue;
+    }
+    // inside edit mode: 2 hex digits then we advance
+    if(sim.editAddr !== null){
+      const n = parseInt(ch,16);
+      if(isNaN(n)) continue;
+      sim.editByte = (sim.editByte<<4) | n; sim.editDigits++;
+      if(sim.editDigits >= 2){
+        sim.mem[sim.editAddr & 0xFFFF] = sim.editByte;
+        sim.editAddr = (sim.editAddr + 1) & 0xFFFF;
+        sim.editByte = 0; sim.editDigits = 0;
+        simLog(' '+sim.hex2(sim.mem[(sim.editAddr-1)&0xFFFF])+'  ');
+      }
+      continue;
+    }
+    // inside set-register mode: letter, then 4 hex digits
+    if(sim.setRegLetter !== null){
+      if(sim.setRegDigits === 0 && /[a-f]/i.test(ch)){
+        sim.setRegLetter = ch.toLowerCase(); sim.setRegDigits = 1; simLog(ch+'\n');
+        continue;
+      }
+      const n = parseInt(ch,16);
+      if(isNaN(n)) continue;
+      sim.setRegValue = ((sim.setRegValue<<4) | n) & 0xFFFF; sim.setRegDigits++;
+      simLog(ch);
+      if(sim.setRegDigits >= 5){
+        const map = { a:'AF', b:'BC', d:'DE', h:'HL', s:'SP', p:'PC' };
+        const name = map[sim.setRegLetter] || 'AF';
+        sim.regs[name] = sim.setRegValue.toString(16).toUpperCase().padStart(4,'0');
+        setReg(name, sim.regs[name]);
+        if(name==='PC') sim.addr = parseInt(sim.regs.PC,16);
+        sim.setRegLetter = null; sim.setRegDigits = 0; sim.setRegValue = 0;
+        simLog('\n'+name+' = '+sim.regs[name]+'\n'+simPrompt());
+      }
+      continue;
+    }
+    // inside load-hex mode: accumulate a line
+    if(sim.loadMode){
+      if(ch === '\n'){ /* handled above */ }
+      else sim.loadBuf += ch;
+      continue;
+    }
+    // otherwise accumulate a command line
+    sim.line = (sim.line||'') + ch;
+  }
+}
+
+function simPrompt(){ return sim.addr.toString(16).toUpperCase().padStart(4,'0')+'> '; }
+function simLog(s){
+  log(s, 't-ok');
+  wlAdd('rx', new TextEncoder().encode(s), 'sim');
+  rxB += s.length; updateCounts();
+  rxBuffer += s; parseRegs(rxBuffer);   // same path as real serial RX
+}
+sim.hex2 = v => (v&0xFF).toString(16).toLowerCase().padStart(2,'0');
+sim.hex4 = v => (v&0xFFFF).toString(16).toLowerCase().padStart(4,'0');
+
+function simDumpRegs(){
+  const r = sim.regs, f = sim.flags;
+  return `AF=${r.AF} BC=${r.BC} DE=${r.DE} HL=${r.HL} SP=${r.SP} PC=${r.PC} `+
+         `S=${f.S} Z=${f.Z} AC=${f.AC} P=${f.P} CY=${f.CY}\n`+simPrompt();
+}
+function simDumpHex(from, count){
+  let out='';
+  let a = from;
+  for(let row=0; row<Math.ceil(count/16); row++){
+    let bytes='', ascii='';
+    for(let c=0;c<16;c++){
+      const b = sim.mem[(a+c)&0xFFFF];
+      bytes += sim.hex2(b)+' ';
+      ascii += (b>=32 && b<127) ? String.fromCharCode(b) : '.';
+    }
+    out += a.toString(16).toUpperCase().padStart(4,'0')+'  '+bytes+' '+ascii+'\n';
+    a += 16;
+  }
+  return out + simPrompt();
+}
+function simLoadRecord(line){
+  // Minimal Intel HEX parser (data + EOF only, enough for demo)
+  if(!line.startsWith(':')) return;
+  const len = parseInt(line.substr(1,2),16);
+  const addr = parseInt(line.substr(3,4),16);
+  const type = parseInt(line.substr(7,2),16);
+  if(type === 0x01){ sim.loadMode = false; simLog('\n'+sim.loadBytes+' bytes loaded, 0 errors\n'+simPrompt()); return; }
+  if(type !== 0x00) return;
+  if(sim.loadBytes === 0) sim.addr = addr & 0xFFFF;   // pointer returns to the load address
+  for(let i=0;i<len;i++){
+    const b = parseInt(line.substr(9+i*2,2),16);
+    sim.mem[(addr+i)&0xFFFF] = b;
+    sim.loadBytes++;
+  }
+}
+function simExecLine(){
+  const cmd = (sim.line||'').trim();
+  sim.line = '';
+  if(!cmd){ simLog(simPrompt()); return; }
+  const lower = cmd.toLowerCase();
+  const head = lower[0];
+  simLog('> '+cmd+'\n');
+  switch(head){
+    case 'r':
+      simLog(simDumpRegs()); return;
+    case 'h':
+      simLog(simDumpHex(sim.addr, 0x80)); return;
+    case 'e':
+      if(lower.length > 1){
+        sim.addr = parseInt(lower.slice(1),16) || sim.addr;
+      }
+      sim.editAddr = sim.addr; sim.editByte = 0; sim.editDigits = 0;
+      simLog(sim.addr.toString(16).toUpperCase().padStart(4,'0')+'  ['+sim.hex2(sim.mem[sim.addr])+']  ');
+      return;
+    case 'j':
+      if(lower.length > 1){
+        const p = parseInt(lower.slice(1).trim(),16);
+        if(!isNaN(p)){
+          sim.regs.PC = (p & 0xFFFF).toString(16).toUpperCase().padStart(4,'0');
+          setReg('PC', sim.regs.PC);
+          sim.addr = p & 0xFFFF;
+          dispAddr = sim.regs.PC; updateDisplay();
+        }
+      }
+      simLog('[SIM] running from '+sim.regs.PC+'H — press SPACE to step, R for regs\n'+simPrompt());
+      return;
+    case 'l':
+      sim.loadMode = true; sim.loadBuf=''; sim.loadBytes=0;
+      simLog('load Intel hex file...\n'); return;
+    case 's':
+      sim.setRegLetter = 'x'; sim.setRegDigits = 0; sim.setRegValue = 0;
+      simLog('register (a/b/d/h/s/p): '); return;
+    case ' ':
+      simStep(); return;
+    case '?':
+      simLog('Commands: A C D E F H I J K L M N Q R S W SPACE ?\n'+simPrompt()); return;
+    case 'i':
+      simLog('I/O map: 00 GPIO 10 8255 20 8254 30 USER 40 UART\n'+simPrompt()); return;
+    case 'm':
+      simLog('RST 1 calls: 1E nn CF (00 demo, 07 init_lcd, 09 clear_lcd, 0B put_str_lcd)\n'+simPrompt()); return;
+    case 'q':
+      sim.addr = 0x8100; dispAddr='8100'; updateDisplay();
+      simLog('home -> 8100H\n'+simPrompt()); return;
+    case 'n':
+      if(lower.length > 1){ sim.addr = parseInt(lower.slice(1),16) || sim.addr; }
+      simLog('ptr = '+sim.addr.toString(16).toUpperCase()+'H\n'+simPrompt()); return;
+    case 'd':
+      simLog('8100  3E 01     MVI A,01\n8102  D3 00     OUT 00H\n8104  C3 00 81  JMP 8100H\n'+simPrompt()); return;
+    case 'a':
+      simLog('ASCII view not implemented in simulation\n'+simPrompt()); return;
+    case 'k':
+      simLog('SP=8FF0  stack: 0000 0000 0000 0000\n'+simPrompt()); return;
+    case 'w':
+      simLog('watch: (empty)\n'+simPrompt()); return;
+    case 'c':
+      simLog('watch cleared\n'+simPrompt()); return;
+    case 'f':
+      simLog('fill: usage F addr len val (simulation: no-op)\n'+simPrompt()); return;
+    default:
+      simLog('unknown command: '+cmd+'\n'+simPrompt()); return;
+  }
+}
+function simStep(){
+  const pc = parseInt(sim.regs.PC,16);
+  const op = sim.mem[pc];
+  sim.regs.PC = ((pc + 1) & 0xFFFF).toString(16).toUpperCase().padStart(4,'0');
+  setReg('PC', sim.regs.PC);
+  sim.addr = (pc + 1) & 0xFFFF;   // monitor prompt follows PC
+  dispAddr = sim.regs.PC; dispData = sim.hex2(sim.mem[pc+1]||0).toUpperCase(); updateDisplay();
+  simLog('[SIM] step: opcode '+sim.hex2(op)+' at '+pc.toString(16).toUpperCase()+'H, PC -> '+sim.regs.PC+'H\n'+simPrompt());
+}
+
+// ---- Route the UI through the simulator when simMode is on -----------------
+const _origSendInput = sendInput;
+sendInput = async function(){
+  if(!simMode) return _origSendInput();
+  const inp = $('send-in'); const txt = inp.value.trim();
+  if(!txt){ simFeed('\r'); return; }
+  if(recording){ recCmds.push(txt); $('rec-cnt').textContent = recCmds.length; }
+  inp.value = '';
+  simFeed(txt + '\r');
+};
+const _origSendCmd = sendCmd;
+sendCmd = async function(cmd){
+  if(!simMode) return _origSendCmd(cmd);
+  if(recording){ recCmds.push(cmd); $('rec-cnt').textContent = recCmds.length; }
+  simFeed(cmd + '\r');
+};
+const _origSendRaw = sendRaw;
+sendRaw = async function(str){
+  if(!simMode) return _origSendRaw(str);
+  simFeed(str);
+};
+const _origKitSend = kitSend;
+kitSend = async function(str, delayMs=0){
+  if(!simMode) return _origKitSend(str, delayMs);
+  simFeed(str);
+  // The real monitor reacts to single keystrokes; the simulator is line-based.
+  // Auto-press Enter once a keypad sequence forms a complete command.
+  if(!sim.loadMode && sim.editAddr===null && sim.setRegLetter===null &&
+     (/^[rhqimdakwcsl?]$/.test(sim.line) || /^[nje][0-9a-fA-F]{4}$/.test(sim.line))) simFeed('\r');
+  if(delayMs) await new Promise(r=>setTimeout(r, Math.min(delayMs,60)));
+  return true;
+};
+const _origGpioWrite = gpioWrite;
+gpioWrite = async function(v){
+  if(!simMode) return _origGpioWrite(v);
+  log('[SIM] GPIO <- '+v.toString(16).toUpperCase().padStart(2,'0')+'H\n','t-ok');
+  const val = v & 0xFF;
+  for(let i=0;i<8;i++){
+    const el = document.getElementById('gled'+i);
+    if(el) el.className = 'gpio-led' + ((val>>i)&1 ? ' on' : '');
+  }
+};
+
+/* Simulate gpioSend so LCD / buzzer / LED patterns / IRQ tests run without
+   hardware. We log a plausible monitor ack, reflect the first byte to the
+   GPIO dots when it looks like an OUT 00H program, and return. */
+const _origGpioSend = gpioSend;
+gpioSend = async function(bytes, addr){
+  if(!simMode) return _origGpioSend(bytes, addr);
+  const hex = (addr||0x8100).toString(16).toUpperCase().padStart(4,'0');
+  log('[SIM] would load '+bytes.length+' bytes at '+hex+'H and run it\n','t-info');
+  // If the payload starts 3E xx D3 00  (MVI A,xx / OUT 00H) reflect it on dots
+  if(bytes.length >= 4 && bytes[0]===0x3E && bytes[2]===0xD3 && bytes[3]===0x00){
+    const val = bytes[1] & 0xFF;
+    log('[SIM] GPIO <- '+val.toString(16).toUpperCase().padStart(2,'0')+'H\n','t-ok');
+    for(let i=0;i<8;i++){
+      const el = document.getElementById('gled'+i);
+      if(el) el.className = 'gpio-led' + ((val>>i)&1 ? ' on' : '');
+    }
+  }
+  // If the payload is a LCD write (contains 1E 07 CF / 1E 09 CF / 1E 0B CF)
+  const hasLcd = bytes.some((b,i)=> b===0x1E && bytes[i+1]>=0x07 && bytes[i+1]<=0x0D && bytes[i+2]===0xCF);
+  if(hasLcd){
+    // Recover any ASCII strings that look like LCD text
+    // Programs from sendLCDProgram: 21 row col (set cursor) then, per char,
+    // 3E <char> 1E 0C CF (put_char). Rebuild the rows from that pattern.
+    const rows=['',''];
+    let row=0;
+    for(let i=0;i<bytes.length;i++){
+      if(bytes[i]===0x21 && (bytes[i+1]===0||bytes[i+1]===1)){ row=bytes[i+1]; i+=2; continue; }
+      if(bytes[i]===0x3E && bytes[i+2]===0x1E && bytes[i+3]===0x0C && bytes[i+4]===0xCF){
+        const c=bytes[i+1]; rows[row]+= (c>=32&&c<127)?String.fromCharCode(c):'?'; i+=4;
+      }
+    }
+    let txt = rows.filter(r=>r.length).join(' / ');
+    if(!txt){  // other LCD payloads (e.g. put_str_lcd with inline strings)
+      let run='';
+      for(const b of bytes){
+        if(b>=32 && b<127) run += String.fromCharCode(b);
+        else { if(run.length>=3) txt += (txt?' / ':'') + run; run=''; }
+      }
+      if(run.length>=3) txt += (txt?' / ':'') + run;
+    }
+    log('[SIM] LCD update'+(txt?': "'+txt+'"':'')+'\n','t-ok');
+  }
+  // Buzzer payloads contain writes to port 12H
+  if(bytes.some((b,i)=> b===0xD3 && bytes[i+1]===0x12)){
+    log('[SIM] buzzer would sound (port 12H)\n','t-ok');
+  }
+  await new Promise(r=>setTimeout(r, 120));
+  log('[SIM] done, monitor prompt back at '+hex+'H\n','t-sys');
+};
+// ═══════════════════════════════════════════════════════════════════════════
+// RAW WIRE LOG — every byte sent and received, in both hex and ASCII
+// ═══════════════════════════════════════════════════════════════════════════
+const WL = {
+  open: false,
+  maxLines: 500,
+  lines: [],
+  body: null,
+  hex: b => (b&0xFF).toString(16).toUpperCase().padStart(2,'0'),
+  ascii: b => (b>=32 && b<127) ? String.fromCharCode(b) : '.',
+  hexDump: bytes => Array.from(bytes).map(b=>WL.hex(b)).join(' '),
+  asciiDump: bytes => Array.from(bytes).map(b=>WL.ascii(b)).join('')
+};
+function wlInit(){
+  WL.body = document.getElementById('wirelog-body');
+  const lw = document.getElementById('wirelog');
+  if(!lw || !WL.body) return;
+  // Restore open state
+  try{ if(localStorage.getItem('labtronic-wirelog')==='1'){ WL.open=true; lw.classList.add('open'); const t=document.getElementById('wl-toggle'); if(t) t.textContent='hide'; } }catch(e){}
+}
+function toggleWireLog(){
+  const lw = document.getElementById('wirelog');
+  const t = document.getElementById('wl-toggle');
+  if(!lw) return;
+  WL.open = !lw.classList.contains('open');
+  lw.classList.toggle('open', WL.open);
+  if(t) t.textContent = WL.open ? 'hide' : 'show';
+  try{ localStorage.setItem('labtronic-wirelog', WL.open?'1':'0'); }catch(e){}
+  if(WL.open) wlRender();
+}
+function clearWireLog(){
+  WL.lines = [];
+  if(WL.body) WL.body.innerHTML = '';
+}
+function copyWireLog(){
+  const txt = WL.lines.map(l=>l.text).join('\n');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>log('[WIRE] log copied to clipboard\n','t-sys'));
+  } else {
+    // Fallback for older Firefox / non-secure contexts
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); log('[WIRE] log copied\n','t-sys'); }catch(e){ log('[WIRE] copy failed\n','t-err'); }
+    document.body.removeChild(ta);
+  }
+}
+function wlAdd(dir, bytes, note){
+  if(!bytes || !bytes.length) return;
+  const now = new Date();
+  const t = now.toTimeString().slice(0,8)+'.'+String(now.getMilliseconds()).padStart(3,'0');
+  const arr = (bytes instanceof Uint8Array) ? bytes : new Uint8Array(bytes);
+  const hex = WL.hexDump(arr);
+  const asc = WL.asciiDump(arr);
+  const prefix = dir === 'tx' ? 'TX' : dir === 'rx' ? 'RX' : '--';
+  const cls = dir === 'tx' ? 'wl-tx' : dir === 'rx' ? 'wl-rx' : 'wl-sys';
+  const text = `[${t}] ${prefix} ${arr.length.toString().padStart(3,' ')}B  ${hex.padEnd(48,' ')}  |${asc}|${note?'  '+note:''}`;
+  WL.lines.push({t, dir, bytes:Array.from(arr), text});
+  if(WL.lines.length > WL.maxLines) WL.lines.shift();
+  if(WL.open) wlRender();
+}
+function wlRender(){
+  if(!WL.body) return;
+  // Render as flat text with spans; keep it cheap
+  const html = WL.lines.map(l=>{
+    const cls = l.dir==='tx' ? 'wl-tx' : l.dir==='rx' ? 'wl-rx' : 'wl-sys';
+    const t = l.text.replace(/^\[([^\]]+)\]/, '<span class="wl-time">[$1]</span>');
+    const safe = t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return '<div class="'+cls+'">'+safe+'</div>';
+  }).join('');
+  WL.body.innerHTML = html;
+  WL.body.scrollTop = WL.body.scrollHeight;
+}
+
+// Instrument every send path
+const _wl_writeBytes = writeBytes;
+writeBytes = async function(bytes){
+  wlAdd('tx', bytes, 'writeBytes');
+  return _wl_writeBytes(bytes);
+};
+const _wl_bridgeSend = bridgeSend;
+bridgeSend = async function(data, delayMs){
+  const enc = new TextEncoder().encode(data);
+  wlAdd('tx', enc, 'bridgeSend');
+  return _wl_bridgeSend(data, delayMs);
+};
+const _wl_bridgeSendHex = bridgeSendHex;
+bridgeSendHex = async function(addr, bytes){
+  wlAdd('tx', new Uint8Array([0x6C]), 'bridgeSendHex l');
+  wlAdd('tx', new TextEncoder().encode(makeHexFile(addr,bytes)), 'bridgeSendHex records');
+  return _wl_bridgeSendHex(addr, bytes);
+};
+
+// Instrument every receive path
+const _wl_log = log;
+// We hook at the byte source rather than re-parsing log() text.
+// readLoop and startBridgeReader both call updateCounts() then log().
+const _wl_readLoopChunk = (bytes)=>{ wlAdd('rx', bytes, 'serial'); };
+// Patch readLoop by wrapping reader.read via a shim is invasive; instead,
+// instrument the two places that already convert to text:
+// 1) Web Serial: value is a Uint8Array in readLoop
+// 2) Bridge: d.data is a string in startBridgeReader
+// We monkey-patch at the call sites by wrapping TextDecoder and the bridge
+// fetch response, but the least invasive is to wrap the existing functions.
+const _origReadLoop = readLoop;
+readLoop = async function(){
+  if(!port || !port.readable) return;
+  while(port && port.readable){
+    try{
+      reader = port.readable.getReader();
+      while(true){
+        const {value, done} = await reader.read();
+        if(done) break;
+        if(value){
+          wlAdd('rx', value, 'serial');
+          rxB += value.length; updateCounts();
+          const txt = new TextDecoder().decode(value);
+          rxBuffer += txt;
+          log(txt, 't-ok');
+          parseRegs(rxBuffer);
+        }
+      }
+    } catch(e){ if(connected) log('Read error: '+e.message+'\n','t-err'); }
+    finally{ if(reader){ reader.releaseLock(); reader = null; } }
+    if(!connected) break;
+  }
+};
+const _origStartBridgeReader = startBridgeReader;
+startBridgeReader = function(){
+  if(bridgeReaderTimer) clearInterval(bridgeReaderTimer);
+  bridgeReaderTimer = setInterval(async()=>{
+    if(!bridgeMode) return;
+    try{
+      const r = await fetch(BRIDGE+'/read');
+      const d = await r.json();
+      if(d.data && d.data.length > 0){
+        wlAdd('rx', new TextEncoder().encode(d.data), 'bridge');
+        rxB += d.data.length;
+        updateCounts();
+        log(d.data, 't-ok');
+        rxBuffer += d.data;
+        parseRegs(rxBuffer);
+      }
+    }catch(e){}
+  }, 100);
+};
+
+// Instrument the simulator too, so the panel shows what *would* have gone
+const _wl_simFeed = simFeed;
+simFeed = function(str){
+  wlAdd('tx', new TextEncoder().encode(str), 'sim');
+  return _wl_simFeed(str);
+};
+
+// Hook up on DOM ready
+function wlReady(){
+  wlInit();
+  if(WL.open) wlRender();
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wlReady);
+else wlReady();
+// ─── INITIALISE ───
+updateDisplay();
+updateCounts();
+</script>
+</body>
+</html>

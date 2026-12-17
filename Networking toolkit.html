@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Networking toolkit — 0xr1ck0m3nd3r</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20200%20200'%3E%3Cg%20transform='translate%2812%2012%29%20scale%2811%29'%20shape-rendering='crispEdges'%3E%3Cpath%20d='M4%200h8v1H4zM5%201h1v1H5zM10%201h1v1H10zM5%202h1v1H5zM10%202h1v1H10zM5%203h1v1H5zM10%203h1v1H10zM4%204h1v1H4zM11%204h1v1H11zM3%205h1v1H3zM12%205h1v1H12zM2%206h1v1H2zM13%206h1v1H13zM1%207h1v1H1zM14%207h1v1H14zM0%208h1v1H0zM15%208h1v1H15zM0%209h1v1H0zM4%209h3v1H4zM15%209h1v1H15zM0%2010h1v1H0zM4%2010h1v1H4zM6%2010h1v1H6zM15%2010h1v1H15zM0%2011h1v1H0zM4%2011h1v1H4zM6%2011h1v1H6zM15%2011h1v1H15zM0%2012h1v1H0zM4%2012h1v1H4zM6%2012h1v1H6zM15%2012h1v1H15zM0%2013h1v1H0zM4%2013h3v1H4zM15%2013h1v1H15zM1%2014h14v1H1z'%20fill='%23e6ecf1'/%3E%3Cpath%20d='M1%208h14v1H1zM1%209h14v1H1zM1%2010h14v1H1zM1%2011h14v1H1zM1%2012h14v1H1zM1%2013h14v1H1z'%20fill='%2322d3ee'%20opacity='.25'/%3E%3Cpath%20d='M7%202h1v1H7zM7%204h1v1H7zM9%206h1v1H9zM9%209h1v1H9zM11%209h1v1H11zM9%2010h1v1H9zM11%2010h1v1H11zM10%2011h1v1H10zM9%2012h1v1H9zM11%2012h1v1H11zM9%2013h1v1H9zM11%2013h1v1H11z'%20fill='%2322d3ee'/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f4f6;--surf:#fff;--ink:#16212c;--mut:#566574;--line:#d5dce3;--acc:#1b5cc4;--ok:#17794d;--bad:#b3341f;--code:#e8edf2;--net:#1b5cc4;--sub:#17794d;--host:#c2681a;--selbg:var(--ink);--selink:var(--bg);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--surf:#18222c;--ink:#e6ecf1;--mut:#9aabb9;--line:#2c3b49;--acc:#6aa5ff;--ok:#52c48a;--bad:#ff8a73;--code:#1f2d3a;--net:#6aa5ff;--sub:#52c48a;--host:#f0a35e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--surf:#18222c;--ink:#e6ecf1;--mut:#9aabb9;--line:#2c3b49;--acc:#6aa5ff;--ok:#52c48a;--bad:#ff8a73;--code:#1f2d3a;--net:#6aa5ff;--sub:#52c48a;--host:#f0a35e;color-scheme:dark}
+*{box-sizing:border-box}
+:root[data-theme="paper"]{color-scheme:light;--bg:#f2f4f7;--surf:#fff;--ink:#18263b;--mut:#5d6c82;--line:#d6dce5;--acc:#2b4a8b;--ok:#2f7d62;--bad:#b83a3a;--code:color-mix(in srgb,var(--ink) 7%,var(--surf));--net:#2b4a8b;--sub:#2f7d62;--host:#a86f0f;--selbg:#18263b;--selink:#f2f4f7}
+:root[data-theme="paperdark"]{color-scheme:dark;--bg:#131923;--surf:#1b2330;--ink:#e7ecf3;--mut:#93a1b5;--line:#2c3647;--acc:#8fb0f0;--ok:#5fbf9a;--bad:#e27a7a;--code:color-mix(in srgb,var(--ink) 7%,var(--surf));--net:#8fb0f0;--sub:#5fbf9a;--host:#e0a84a;--selbg:#e7ecf3;--selink:#131923}
+:root[data-theme="frost"]{color-scheme:light;--bg:#eef6f9;--surf:#fff;--ink:#0f2a3d;--mut:#53697a;--line:#cfe0e8;--acc:#0a7ea4;--ok:#1f8f6a;--bad:#c0392b;--code:color-mix(in srgb,var(--ink) 7%,var(--surf));--net:#0a7ea4;--sub:#1f8f6a;--host:#a86d10;--selbg:#0a7ea4;--selink:#fff}
+:root[data-theme="soc"]{color-scheme:dark;--bg:#0b1426;--surf:#111827;--ink:#f9fafb;--mut:#94a3b8;--line:rgba(0,255,204,.14);--acc:#00ffcc;--ok:#34d399;--bad:#f87171;--code:color-mix(in srgb,var(--ink) 7%,var(--surf));--net:#00ffcc;--sub:#34d399;--host:#fbbf24;--selbg:#00ffcc;--selink:#0b1426}
+:root[data-theme="htb"]{color-scheme:dark;--bg:#121212;--surf:#1e1e1e;--ink:#f9fafb;--mut:#9ca3af;--line:rgba(159,239,0,.14);--acc:#9fef00;--ok:#9fef00;--bad:#ff6b6b;--code:color-mix(in srgb,var(--ink) 7%,var(--surf));--net:#5cb2ff;--sub:#9fef00;--host:#ffaf00;--selbg:#9fef00;--selink:#121212}
+:root[data-theme="neon"]{color-scheme:dark;--bg:#09040f;--surf:#140a26;--ink:#efe3ff;--mut:#a999cc;--line:#3b2468;--acc:#b57cff;--ok:#4ade9a;--bad:#ff7a9c;--code:color-mix(in srgb,var(--ink) 7%,var(--surf));--net:#22d3ee;--sub:#4ade9a;--host:#fbbf24;--selbg:#b57cff;--selink:#09040f}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:clamp(2rem,6vw,2.9rem);line-height:1.05;margin:0 0 8px;letter-spacing:-.03em}
+h3{font-size:1.05rem;margin:18px 0 6px}
+p{margin:6px 0 10px;max-width:72ch}
+.sub{color:var(--mut)}
+.mono{font-family:"IBM Plex Mono",monospace}
+.box{background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0}
+.note{padding:10px 16px;background:var(--surf);margin:12px 0;border-radius:0 10px 10px 0;border:1px solid var(--line);border-left:5px solid var(--acc)}
+.note b{color:var(--acc)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:8px;padding:7px 14px}
+.btn:hover{border-color:var(--acc)}
+input[type=text],input[type=number],select{font:inherit;font-family:"IBM Plex Mono",monospace;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+label{font-weight:600;font-size:.9rem;display:block;margin:10px 0 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px}
+@media(max-width:640px){.row,.row3{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-weight:600;background:var(--code)}
+.chip.pu{color:var(--net);border-color:var(--net)}.chip.pb{color:var(--host);border-color:var(--host)}.chip.sp{color:var(--mut)}
+.tabs{display:flex;gap:6px;margin:20px 0 8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tab{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:7px 18px;font-weight:600}
+.tab[aria-selected="true"]{background:var(--selbg);color:var(--selink);border-color:var(--selbg)}
+.rl{margin:12px 0 4px;font-size:.92rem}.rl .mono{color:var(--mut);margin-left:8px}
+.bits{display:flex;flex-wrap:wrap;gap:6px 12px}
+.oct{display:flex;gap:2px}
+.b{width:21px;height:30px;display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:600;border-radius:4px;font-size:.9rem;border:0;padding:0}
+.b.n{background:color-mix(in srgb,var(--net) 20%,transparent);color:var(--net);border-bottom:3px solid var(--net)}
+.b.s{background:color-mix(in srgb,var(--sub) 20%,transparent);color:var(--sub);border-bottom:3px solid var(--sub)}
+.b.h{background:color-mix(in srgb,var(--host) 18%,transparent);color:var(--host);border-bottom:3px solid var(--host)}
+.b.w{height:16px;font-size:.58rem;color:var(--mut);font-weight:400}
+.b.cb{outline:2px dotted var(--ink);outline-offset:-2px}
+button.b:hover{filter:brightness(1.2)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.86rem;color:var(--mut);margin-top:10px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.err{color:var(--bad);font-weight:600;min-height:1.4em}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surf);margin:10px 0}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{border:0;border-bottom:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top;font-size:.88rem;white-space:nowrap}
+th{background:var(--code)}tr:last-child td{border-bottom:0}
+tr:nth-child(even) td{background:color-mix(in srgb,var(--code) 40%,transparent)}
+.kn{color:var(--net)}.ks{color:var(--sub)}.kh{color:var(--host)}
+td.bn{font-family:"IBM Plex Mono",monospace;font-size:.8rem;font-weight:600}
+dl.res{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;margin:0}
+dl.res dt{font-weight:600}dl.res dd{margin:0;font-family:"IBM Plex Mono",monospace;font-size:.92rem}
+@media(max-width:560px){dl.res{grid-template-columns:1fr}}
+.vr{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin:6px 0;align-items:center}
+.bar{display:flex;height:42px;border-radius:8px;overflow:hidden;gap:2px;margin:10px 0}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.75rem;font-weight:600;overflow:hidden;white-space:nowrap;min-width:0}
+.bar .free{background:repeating-linear-gradient(45deg,var(--code),var(--code) 6px,var(--line) 6px,var(--line) 12px);color:var(--mut)}
+.author{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut);font-size:.92rem}.author b{color:var(--ink)}
+.author a{color:var(--acc)}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.tabs{display:none}
+.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:20px 10px;border-right:1px solid var(--line);background:var(--surf)}
+.side .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:1.05rem;padding:0 10px;color:var(--acc)}.side .brand svg{flex:none;width:28px;height:28px}.side .brand .sf{fill:var(--ink)}.side .brand .fa{fill:var(--acc)}
+.side h4{margin:18px 10px 4px;font-size:.7rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+.side button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px}
+.side button:hover{background:var(--code)}
+.side button[aria-current="page"]{background:var(--selbg);color:var(--selink);font-weight:600}
+.menu{display:none;margin-bottom:10px}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:fixed;inset:0 auto 0 0;width:250px;z-index:20;transform:translateX(-100%);transition:transform .2s;padding-top:calc(20px + env(safe-area-inset-top,0px))}.side.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.4)}.menu{display:inline-block}}
+textarea{font:inherit;font-family:"IBM Plex Mono",monospace;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surf);color:var(--ink);width:100%;min-height:110px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0}
+.opt.good{border-color:var(--ok);color:var(--ok)}.opt.badc{border-color:var(--bad);color:var(--bad)}
+.ckl{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.ckl input{width:auto;min-height:0;margin-top:5px}
+.pg{height:6px;border-radius:3px;background:var(--code);overflow:hidden;margin:8px 0}.pg i{display:block;height:100%;background:var(--ok);width:0}
+</style>
+</head>
+<body>
+<div class="app"><aside class="side" id="side" aria-label="Tools"></aside>
+<main>
+<div class="top"><div><button class="btn menu" id="menu" type="button">Menu</button><h1 id="ttl">Binary view</h1><p class="sub" id="tsub"></p></div><div style="min-width:150px"><label for="theme" style="margin:0 0 4px">Theme</label><select id="theme" style="width:100%"><option value="">Auto (system)</option><option value="light">Light</option><option value="dark">Dark</option><option value="paper">Paper</option><option value="paperdark">Paper Dark</option><option value="frost">Frost</option><option value="soc">SOC</option><option value="htb">HTB</option><option value="neon">Neon</option></select></div></div>
+
+
+<div class="box" id="addrcard">
+<div class="row"><div><label for="in">IPv4 address and prefix</label><input type="text" id="in" value="192.168.10.0/24" autocomplete="off" spellcheck="false"></div>
+<div><label for="pr">Prefix length: <span id="prv"></span></label><input type="range" id="pr" min="1" max="30" value="24"></div></div>
+<div class="err" id="err" aria-live="polite"></div>
+<div class="chips" id="chips" aria-live="polite"></div>
+</div>
+
+<div class="tabs" role="tablist" aria-label="Tool">
+<button class="tab" role="tab" aria-selected="true" data-t="bin" type="button">Binary view</button>
+<button class="tab" role="tab" aria-selected="false" data-t="flsm" type="button">FLSM</button>
+<button class="tab" role="tab" aria-selected="false" data-t="vlsm" type="button">VLSM</button></div>
+
+<section id="p-bin">
+<div class="box" id="binbox"></div>
+<div class="leg"><span><i style="background:var(--net)"></i>Network bits (mask 1s)</span><span><i style="background:var(--host)"></i>Host bits (mask 0s)</span><span>Dotted outline: bits that decide the class</span></div>
+<div class="note"><b>Network = IP AND mask.</b> Wherever the mask has a 1 the IP bit is kept; wherever it has a 0 the bit becomes 0. Broadcast sets all host bits to 1.</div>
+<div class="note"><b>Mask rule.</b> A valid mask is a run of 1s followed by 0s with no gaps. 255.255.255.192 is valid; 255.255.255.100 is not.</div>
+</section>
+
+<section id="p-flsm" hidden>
+<div class="box"><p>FLSM (fixed-length subnet mask) cuts the network into equal subnets by borrowing host bits.</p>
+<div class="row"><div><label for="fm">I know how many</label><select id="fm"><option value="s">Subnets needed</option><option value="h">Hosts per subnet needed</option></select></div>
+<div><label for="fv">Number</label><input type="number" id="fv" min="1" value="4"></div></div>
+<div class="err" id="ferr" aria-live="polite"></div><div id="fres"></div></div>
+<div class="leg"><span><i style="background:var(--net)"></i>Original network bits</span><span><i style="background:var(--sub)"></i>Borrowed subnet bits</span><span><i style="background:var(--host)"></i>Host bits</span></div>
+<div class="tw"><table id="ftab"></table></div>
+<div class="note"><b>FLSM wastes space.</b> Every subnet has the same size, so a 2-host link gets the same block as a 100-host LAN.</div>
+</section>
+
+<section id="p-vlsm" hidden>
+<div class="box"><p>VLSM (variable-length subnet mask) gives each network the smallest block that fits. List what you need; the tool allocates largest first, from the network above.</p>
+<div id="vlist"></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn" id="vadd" type="button">Add network</button><button class="btn" id="vrst" type="button">Reset example</button></div>
+<div class="err" id="verr" aria-live="polite"></div></div>
+<div class="bar" id="vbar" aria-label="Address space allocation"></div>
+<div class="tw"><table id="vtab"></table></div>
+<div class="note"><b>Allocate largest first.</b> Descending block sizes stay aligned on their own boundaries, so no block overlaps another. Block size is the next power of two that holds hosts + 2.</div>
+</section>
+<section id="p-sum" hidden><div class="box"><label for="si">Networks, one per line (CIDR)</label><textarea id="si" spellcheck="false">192.168.0.0/24
+192.168.1.0/24
+192.168.2.0/24
+192.168.3.0/24</textarea><div id="so" aria-live="polite" style="margin-top:12px"></div></div>
+<div class="note"><b>Summarize only what is contiguous.</b> If the summary covers extra addresses, the router may attract traffic for networks you do not own.</div></section>
+<section id="p-conv" hidden><div class="box"><label for="cvi">IP (192.168.1.1), decimal, 0xC0A80101, 0b1010 or a prefix like /26</label><input type="text" id="cvi" value="192.168.1.1" autocomplete="off" spellcheck="false"><div id="cvo" style="margin-top:12px" aria-live="polite"></div></div></section>
+<section id="p-vlan" hidden><div class="box"><div class="row3"><div><label for="vv">VLAN ID (0 to 4095)</label><input type="number" id="vv" min="0" max="4095" value="10"></div><div><label for="vp">PCP priority</label><select id="vp" style="width:100%"></select></div><div><label style="margin-top:34px"><input type="checkbox" id="vd" style="width:auto;min-height:0"> DEI</label></div></div><div id="vo" aria-live="polite"></div></div>
+<div class="note"><b>The tag sits between source MAC and EtherType.</b> Access ports strip it; trunk ports keep it. The native VLAN is the one sent untagged.</div></section>
+<section id="p-mac" hidden><div class="box"><label for="mi">MAC address (colon, dash, dotted or plain)</label><input type="text" id="mi" value="00:1A:2B:3C:4D:5E" autocomplete="off" spellcheck="false"><div id="mo" style="margin-top:12px" aria-live="polite"></div></div>
+<div class="box"><label for="v6i">IPv6 address</label><input type="text" id="v6i" value="2001:db8:0:0:0:0:0:1" autocomplete="off" spellcheck="false"><div id="v6o" style="margin-top:12px" aria-live="polite"></div></div></section>
+<section id="p-cfg" hidden><div class="box"><label for="cs">Template</label><select id="cs" style="width:100%"></select><div class="row" id="cf" style="margin-top:6px"></div><pre id="co"></pre><button class="btn" id="cc" type="button">Copy</button> <span class="sub" id="cm" aria-live="polite"></span></div>
+<div class="note"><b>Review before pasting.</b> Replace the sample password, check interface names, and test in a lab first.</div></section>
+<section id="p-cmd" hidden><div class="box"><label for="cmi">Search commands or modes</label><input type="text" id="cmi" placeholder="vlan, trunk, ssh, route..." autocomplete="off"></div><div class="tw"><table id="cmt"></table></div></section>
+<section id="p-ports" hidden><div class="box"><label for="pti">Search port, protocol or service</label><input type="text" id="pti" placeholder="22, ssh, dns, cleartext..." autocomplete="off"></div><div class="tw"><table id="ptt"></table></div><div class="note"><b>SOC angle.</b> Cleartext protocols expose credentials in a capture. A service on an unexpected port is worth investigating.</div></section>
+<section id="p-ts" hidden><div class="box"><div id="tsp" class="sub"></div><div class="pg"><i id="tsb"></i></div><div id="tsl"></div><button class="btn" id="tsr" type="button">Reset</button></div><div class="note"><b>Work bottom-up.</b> Fix Layer 1 first; higher layers cannot work on a broken lower one.</div></section>
+<section id="p-quiz" hidden><div class="box" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b id="qsc" aria-live="polite"></b><button class="btn" id="qrs" type="button">Restart</button></div><div id="qzl"></div></section>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const p4=s=>{const m=s.trim().match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);if(!m)return null;const o=m.slice(1).map(Number);if(o.some(x=>x>255))return null;return(o[0]*16777216+o[1]*65536+o[2]*256+o[3])>>>0};
+const i2s=n=>[n>>>24,(n>>>16)&255,(n>>>8)&255,n&255].join(".");
+const mk=p=>p==0?0:(0xFFFFFFFF<<(32-p))>>>0;
+const m2p=m=>{let p=0;while(p<32&&(m&(1<<(31-p))))p++;return mk(p)===m?p:-1};
+function parse(s){s=s.trim();let ip,p;
+ if(s.includes("/")){const[a,b]=s.split("/");ip=p4(a);if(b.includes(".")){const m=p4(b);p=m===null?-1:m2p(m)}else p=/^\d{1,2}$/.test(b)?+b:-1}
+ else{const t=s.split(/\s+/);ip=p4(t[0]);const m=t[1]?p4(t[1]):null;p=m===null?-1:m2p(m)}
+ return(ip===null||p<1||p>30)?null:{ip,p}}
+const CL=[["A",1],["B",2],["C",3],["D (multicast)",4],["E (reserved)",4]];
+const RL=[["10.0.0.0",8,"Private"],["172.16.0.0",12,"Private"],["192.168.0.0",16,"Private"],["127.0.0.0",8,"Loopback"],["169.254.0.0",16,"Link-local"],["100.64.0.0",10,"CGNAT"],["224.0.0.0",4,"Multicast"],["240.0.0.0",4,"Reserved"]];
+let ip=p4("192.168.10.0"),p=24;
+const cInfo=n=>{const o=n>>>24;return CL[o<128?0:o<192?1:o<224?2:o<240?3:4]};
+function row(label,val,pp,qq,click){
+ let h=`<div class="rl"><b>${label}</b><span class="mono">${i2s(val)}</span></div><div class="bits">`;const cb=click?cInfo(val)[1]:0;
+ for(let o=0;o<4;o++){h+='<div class="oct">';for(let k=0;k<8;k++){const i=o*8+k,bit=(val>>>(31-i))&1,c=i<pp?"n":(qq&&i<qq?"s":"h");
+  h+=click?`<button type="button" class="b ${c}${i<cb?" cb":""}" data-i="${i}" aria-label="IP address bit ${i+1}, value ${bit}. Click to flip">${bit}</button>`:`<span class="b ${c}">${bit}</span>`}h+="</div>"}
+ return h+"</div>"}
+function wrow(){let h='<div class="rl"><b>Bit weights</b></div><div class="bits">';for(let o=0;o<4;o++){h+='<div class="oct">';for(let k=7;k>=0;k--)h+=`<span class="b w">${1<<k}</span>`;h+="</div>"}return h+"</div>"}
+function bs(val,pp,qq){let h="";for(let i=0;i<32;i++){if(i&&i%8==0)h+=".";const c=i<pp?"kn":(qq&&i<qq?"ks":"kh");h+=`<span class="${c}">${(val>>>(31-i))&1}</span>`}return h}
+function drawBin(){
+ const m=mk(p),net=(ip&m)>>>0,wc=(~m)>>>0,bc=(net|wc)>>>0;
+ $("binbox").innerHTML=wrow()+row("IP address",ip,p,0,true)+row("Subnet mask  /"+p,m,p,0,false)+row("Network (IP AND mask)",net,p,0,false)+row("Wildcard (inverted mask)",wc,p,0,false)+row("Broadcast",bc,p,0,false);
+ $("binbox").querySelectorAll("button.b").forEach(b=>b.onclick=()=>{ip=(ip^(1<<(31-b.dataset.i)))>>>0;$("in").value=i2s(ip)+"/"+p;update(b.dataset.i)})}
+function chips(){
+ const c=cInfo(ip),r=RL.find(r=>((ip&mk(r[1]))>>>0)===p4(r[0])),g=r?r[2]:"Public",cl=g=="Private"?"pu":g=="Public"?"pb":"sp";
+ $("chips").innerHTML=`<span class="chip">Class ${c[0]}</span><span class="chip ${cl}">${g}</span><span class="chip">Mask ${i2s(mk(p))}</span><span class="chip">/${p}</span><span class="chip">${p<=30?(Math.pow(2,32-p)-2).toLocaleString():0} usable hosts</span>`}
+function netBase(){return(ip&mk(p))>>>0}
+function drawF(){
+ const net=netBase(),mode=$("fm").value,v=Math.max(1,parseInt($("fv").value)||1);let q;
+ q=mode=="s"?p+Math.ceil(Math.log2(v)):32-Math.ceil(Math.log2(v+2));
+ $("ferr").textContent="";$("fres").innerHTML="";$("ftab").innerHTML="";
+ if(q<p){$("ferr").textContent="That many hosts do not fit in this network.";return}
+ if(q>30){$("ferr").textContent="Too many subnets: each one needs at least a /30.";return}
+ const s=q-p,n=Math.pow(2,s),size=Math.pow(2,32-q),show=Math.min(n,64);
+ $("fres").innerHTML=`<dl class="res"><dt>Borrowed bits</dt><dd>${s}</dd><dt>New prefix</dt><dd>/${q}</dd><dt>New subnet mask</dt><dd>${i2s(mk(q))}</dd><dt>Subnets</dt><dd>${n.toLocaleString()}</dd><dt>Block size</dt><dd>${size.toLocaleString()} addresses</dd><dt>Usable hosts each</dt><dd>${(size-2).toLocaleString()}</dd></dl>`+row("New subnet mask in binary",mk(q),p,q,false);
+ let t="<tr><th>#</th><th>Network</th><th>Usable range</th><th>Broadcast</th><th>Network in binary</th></tr>";
+ for(let i=0;i<show;i++){const a=(net+i*size)>>>0;t+=`<tr><td>${i+1}</td><td class="mono">${i2s(a)}/${q}</td><td class="mono">${i2s(a+1)} - ${i2s(a+size-2)}</td><td class="mono">${i2s(a+size-1)}</td><td class="bn">${bs(a,p,q)}</td></tr>`}
+ if(n>show)t+=`<tr><td colspan="5">Showing the first ${show} of ${n.toLocaleString()} subnets.</td></tr>`;
+ $("ftab").innerHTML=t}
+const VD=[["LAN A",100],["LAN B",50],["LAN C",20],["WAN link",2]];
+let vl=VD.map(x=>({n:x[0],h:x[1]}));
+function vList(){
+ $("vlist").innerHTML=vl.map((x,i)=>`<div class="vr"><input type="text" value="${esc(x.n)}" data-i="${i}" data-k="n" aria-label="Network name ${i+1}"><input type="number" min="1" value="${x.h}" data-i="${i}" data-k="h" aria-label="Hosts needed for network ${i+1}"><button type="button" class="btn" data-d="${i}" aria-label="Remove network ${i+1}">Remove</button></div>`).join("");
+ $("vlist").querySelectorAll("input").forEach(e=>e.oninput=()=>{const x=vl[e.dataset.i];x[e.dataset.k]=e.dataset.k=="h"?Math.max(0,parseInt(e.value)||0):e.value;drawV()});
+ $("vlist").querySelectorAll("button").forEach(b=>b.onclick=()=>{vl.splice(+b.dataset.d,1);vList();drawV()})}
+function drawV(){
+ const net=netBase(),total=Math.pow(2,32-p);$("verr").textContent="";
+ const items=vl.map((x,i)=>({...x,i})).filter(x=>x.h>0).sort((a,b)=>b.h-a.h||a.i-b.i);
+ let cur=0,t="<tr><th>Network</th><th>Need</th><th>Block</th><th>Prefix</th><th>Mask</th><th>Network address</th><th>Usable range</th><th>Broadcast</th><th>Spare</th><th>Network in binary</th></tr>",bar="",bad=[];
+ items.forEach((x,k)=>{const size=Math.max(4,Math.pow(2,Math.ceil(Math.log2(x.h+2)))),q=32-Math.log2(size);
+  if(cur+size>total){bad.push(x.n||"network");t+=`<tr><td>${esc(x.n)}</td><td>${x.h}</td><td>${size}</td><td colspan="7" class="kh">Does not fit in this network</td></tr>`;return}
+  const a=(net+cur)>>>0;
+  t+=`<tr><td>${esc(x.n)}</td><td>${x.h}</td><td>${size}</td><td class="mono">/${q}</td><td class="mono">${i2s(mk(q))}</td><td class="mono">${i2s(a)}/${q}</td><td class="mono">${i2s(a+1)} - ${i2s(a+size-2)}</td><td class="mono">${i2s(a+size-1)}</td><td>${size-2-x.h}</td><td class="bn">${bs(a,p,q)}</td></tr>`;
+  bar+=`<div style="flex:${size};background:hsl(${k*67+210} 55% 42%)" title="${esc(x.n)} /${q}">${esc(x.n)} /${q}</div>`;cur+=size});
+ if(cur<total)bar+=`<div class="free" style="flex:${total-cur}">Free ${(total-cur).toLocaleString()}</div>`;
+ $("vbar").innerHTML=bar;$("vtab").innerHTML=items.length?t:"<tr><td>Add at least one network with hosts above 0.</td></tr>";
+ if(bad.length)$("verr").textContent="Not enough room in /"+p+" for: "+bad.join(", ")+". Use a bigger network (smaller prefix)."}
+$("vadd").onclick=()=>{vl.push({n:"Network "+(vl.length+1),h:10});vList();drawV()};
+$("vrst").onclick=()=>{vl=VD.map(x=>({n:x[0],h:x[1]}));vList();drawV()};
+function update(){
+ const r=parse($("in").value);
+ if(!r){$("err").textContent="Enter an address and prefix between /1 and /30, like 192.168.10.0/24.";return}
+ $("err").textContent="";ip=r.ip;p=r.p;$("pr").value=p;$("prv").textContent="/"+p;chips();drawBin();drawF();drawV()}
+$("in").oninput=update;
+$("pr").oninput=()=>{p=+$("pr").value;$("in").value=i2s(ip)+"/"+p;update()};
+$("fm").onchange=drawF;$("fv").oninput=drawF;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>{const on=x===b;x.setAttribute("aria-selected",on);$("p-"+x.dataset.t).hidden=!on})});
+(function(){const r=document.documentElement,s=$("theme");let t="";try{t=localStorage.getItem("snt-theme")||""}catch(e){}
+s.value=[...s.options].some(o=>o.value==t)?t:"";
+function ap(){const v=s.value;if(v)r.setAttribute("data-theme",v);else r.removeAttribute("data-theme");try{localStorage.setItem("snt-theme",v)}catch(e){}}
+s.onchange=ap;ap()})();
+// ===== toolkit shell, sidebar and extra tools
+const T=[["Subnetting",[["bin","Binary view","Mask, class, address group and bit-level network math. Click an IP bit to flip it."],["flsm","FLSM","Equal-size subnets by borrowing bits."],["vlsm","VLSM","Right-size a block for each network, largest first."],["sum","Route summarizer","Smallest supernet that covers a list of networks."],["conv","Converter","IP, decimal, hex, binary and mask conversions."]]],["Layer 2 and 3",[["vlan","802.1Q tag builder","Build the 4-byte VLAN tag and see its bits."],["mac","MAC and IPv6","MAC analysis, EUI-64 and IPv6 expand and compress."]]],["Config and CLI",[["cfg","Config generator","Cisco IOS snippets for VLANs, trunks, SSH, DHCP, routes and ACLs."],["cmd","Command reference","Searchable IOS commands by mode."]]],["Reference",[["ports","Ports and protocols","Common ports and which ones are cleartext."],["ts","Troubleshooting","Layer-by-layer checklist that remembers your progress."],["quiz","Quiz","Eleven questions with instant feedback."]]]];
+const TI={},SUBN=["bin","flsm","vlsm"],side=$("side");
+T.forEach(g=>g[1].forEach(t=>TI[t[0]]=t));
+side.innerHTML='<div class="brand mono"><svg class="bl" viewBox="0 0 200 200" width="28" height="28" role="img" aria-label="0xr1ck0m3nd3r flask logo"><g transform="translate(12 12) scale(11)" shape-rendering="crispEdges"><path class="sf" d="M4 0h8v1H4zM5 1h1v1H5zM10 1h1v1H10zM5 2h1v1H5zM10 2h1v1H10zM5 3h1v1H5zM10 3h1v1H10zM4 4h1v1H4zM11 4h1v1H11zM3 5h1v1H3zM12 5h1v1H12zM2 6h1v1H2zM13 6h1v1H13zM1 7h1v1H1zM14 7h1v1H14zM0 8h1v1H0zM15 8h1v1H15zM0 9h1v1H0zM4 9h3v1H4zM15 9h1v1H15zM0 10h1v1H0zM4 10h1v1H4zM6 10h1v1H6zM15 10h1v1H15zM0 11h1v1H0zM4 11h1v1H4zM6 11h1v1H6zM15 11h1v1H15zM0 12h1v1H0zM4 12h1v1H4zM6 12h1v1H6zM15 12h1v1H15zM0 13h1v1H0zM4 13h3v1H4zM15 13h1v1H15zM1 14h14v1H1z"/><path class="fa" opacity=".25" d="M1 8h14v1H1zM1 9h14v1H1zM1 10h14v1H1zM1 11h14v1H1zM1 12h14v1H1zM1 13h14v1H1z"/><path class="fa" d="M7 2h1v1H7zM7 4h1v1H7zM9 6h1v1H9zM9 9h1v1H9zM11 9h1v1H11zM9 10h1v1H9zM11 10h1v1H11zM10 11h1v1H10zM9 12h1v1H9zM11 12h1v1H11zM9 13h1v1H9zM11 13h1v1H11z"/></g></svg><span>0xr1ck0m3nd3r</span></div><div class="sub" style="padding:0 10px;font-size:.85rem">Networking toolkit</div>'+T.map(g=>`<h4>${g[0]}</h4>`+g[1].map(t=>`<button type="button" data-id="${t[0]}">${t[1]}</button>`).join("")).join("");
+side.querySelectorAll("button").forEach(b=>b.onclick=()=>show(b.dataset.id));
+$("menu").onclick=()=>side.classList.toggle("open");
+function show(id){if(!TI[id])id="bin";
+ document.querySelectorAll("main section[id^=p-]").forEach(s=>s.hidden=s.id!="p-"+id);
+ side.querySelectorAll("button").forEach(b=>b.dataset.id==id?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ $("ttl").textContent=TI[id][1];$("tsub").textContent=TI[id][2];$("addrcard").hidden=!SUBN.includes(id);side.classList.remove("open");
+ try{history.replaceState(null,"","#"+id)}catch(e){}window.scrollTo(0,0)}
+const dl=r=>'<dl class="res">'+r.map(x=>`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")+"</dl>";
+const hx=(n,w=8)=>"0x"+n.toString(16).toUpperCase().padStart(w,"0");
+const b32=n=>n.toString(2).padStart(32,"0").replace(/(.{8})(?=.)/g,"$1.");
+const bad=t=>`<span class="err">${t}</span>`;
+// converter
+function cv(){const s=$("cvi").value.trim(),o=$("cvo");let n=null;
+ if(/^\/\d{1,2}$/.test(s)&&+s.slice(1)<=32){const p=+s.slice(1),m=mk(p);o.innerHTML=dl([["Prefix",s],["Mask",i2s(m)],["Wildcard",i2s(~m>>>0)],["Hex mask",hx(m)],["Binary",b32(m)],["Total addresses",Math.pow(2,32-p).toLocaleString()],["Usable hosts",(p<=30?Math.pow(2,32-p)-2:p==31?2:1).toLocaleString()]]);return}
+ if(s.includes("."))n=p4(s);else if(/^0x[0-9a-f]+$/i.test(s))n=parseInt(s,16);else if(/^0b[01]+$/i.test(s))n=parseInt(s.slice(2),2);else if(/^\d+$/.test(s))n=+s;
+ if(n===null||!Number.isSafeInteger(n)){o.innerHTML=bad("Enter an IP, a decimal, 0x hex, 0b binary or /prefix.");return}
+ const r=[["Decimal",n.toLocaleString()],["Hex","0x"+n.toString(16).toUpperCase()],["Binary",n.toString(2)],["Octal",n.toString(8)]];
+ if(n<=4294967295){r.unshift(["Dotted IP",i2s(n)]);r.push(["As 32 bits",b32(n)]);const q=m2p(n),w=m2p((~n)>>>0);if(q>=0)r.push(["Valid subnet mask","/"+q]);else if(w>=0)r.push(["Valid wildcard","inverse of /"+w])}
+ o.innerHTML=dl(r)}
+$("cvi").oninput=cv;cv();
+// summarizer
+function sm(){const o=$("so"),L=$("si").value.split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean),N=[];
+ for(const x of L){const[a,b]=x.split("/"),ip=p4(a),p=b===undefined?32:(/^\d{1,2}$/.test(b)?+b:-1);if(ip===null||p<0||p>32){o.innerHTML=bad("Cannot read: "+esc(x));return}const m=mk(p),n=(ip&m)>>>0;N.push([n,(n|~m)>>>0])}
+ if(!N.length){o.innerHTML="";return}
+ const lo=Math.min(...N.map(x=>x[0])),hi=Math.max(...N.map(x=>x[1])),d=(lo^hi)>>>0,p=d?Math.clz32(d):32,net=(lo&mk(p))>>>0,tot=Math.pow(2,32-p);
+ N.sort((a,b)=>a[0]-b[0]);let cov=0,e=-1;for(const[s,t]of N)if(t>e){cov+=t-Math.max(s,e+1)+1;e=t}
+ const sp=tot-cov;
+ o.innerHTML=dl([["Summary route",i2s(net)+"/"+p],["Mask",i2s(mk(p))],["Wildcard",i2s(~mk(p)>>>0)],["Addresses in summary",tot.toLocaleString()],["Addresses in your list",cov.toLocaleString()],["Extra addresses covered",sp.toLocaleString()],["Verdict",sp?'<span class="no">Not exact: the summary covers addresses you did not list.</span>':'<span class="ok">Exact summary.</span>'],["Cisco",`ip route ${i2s(net)} ${i2s(mk(p))} &lt;next-hop&gt;`]])}
+$("si").oninput=sm;sm();
+// 802.1Q
+const PC=["0 Best effort","1 Background","2 Excellent effort","3 Critical apps","4 Video","5 Voice","6 Internetwork control","7 Network control"];
+$("vp").innerHTML=PC.map((x,i)=>`<option value="${i}">${x}</option>`).join("");
+function vt(){const v=parseInt($("vv").value),pc=+$("vp").value,d=$("vd").checked?1:0,o=$("vo");
+ if(!(v>=0&&v<=4095)){o.innerHTML=bad("VLAN ID must be 0 to 4095.");return}
+ const tci=(pc<<13|d<<12|v)>>>0,bs=tci.toString(2).padStart(16,"0"),
+ nt=v==0?"Priority tag only, no VLAN":v==1?"Default VLAN (native by default on Cisco)":v==4095?"Reserved":v>=1002&&v<=1005?"Reserved legacy VLANs on Cisco":v>1005?"Extended range":"Normal range";
+ o.innerHTML=`<div class="rl"><b>TCI (16 bits)</b><span class="mono">${hx(tci,4)}</span></div><div class="bits"><div class="oct">${[...bs].map((c,i)=>`<span class="b ${i<3?"s":i<4?"h":"n"}">${c}</span>`).join("")}</div></div><div class="leg"><span><i style="background:var(--sub)"></i>PCP 3 bits</span><span><i style="background:var(--host)"></i>DEI 1 bit</span><span><i style="background:var(--net)"></i>VLAN ID 12 bits</span></div>`+dl([["TPID","0x8100 (802.1Q)"],["PCP",PC[pc]],["DEI",d],["VLAN ID",v+": "+nt],["Tag on the wire","81 00 "+hx(tci,4).slice(2).replace(/(..)(..)/,"$1 $2")],["Frame size","+4 bytes: max 1522 instead of 1518"]])}
+["vv","vp","vd"].forEach(k=>$(k).oninput=vt);$("vp").onchange=vt;vt();
+// MAC + IPv6
+function mc(){const o=$("mo"),r=$("mi").value.trim();
+ if(!/^([0-9a-f]{2}[:-]?){5}[0-9a-f]{2}$|^([0-9a-f]{4}\.){2}[0-9a-f]{4}$/i.test(r)){o.innerHTML=bad("Enter 12 hex digits, like 00:1A:2B:3C:4D:5E.");return}
+ const h=r.replace(/[^0-9a-f]/gi,"").toLowerCase(),B=h.match(/../g),f=parseInt(B[0],16),
+ g=[((f^2).toString(16).padStart(2,"0"))+B[1],B[2]+"ff","fe"+B[3],B[4]+B[5]].map(x=>x.replace(/^0+(?=.)/,"")).join(":");
+ o.innerHTML=dl([["Colon",B.join(":").toUpperCase()],["Dash",B.join("-").toUpperCase()],["Cisco dotted",h.match(/.{4}/g).join(".")],["OUI (vendor)",B.slice(0,3).join("-").toUpperCase()+" (look it up in the IEEE registry)"],["Cast type",h=="f".repeat(12)?"Broadcast":f&1?"Multicast (group)":"Unicast"],["Administration",f&2?"Locally administered (virtual or randomized)":"Universally administered (burned in)"],["EUI-64 interface ID",g],["IPv6 link-local","fe80::"+g]])}
+$("mi").oninput=mc;mc();
+function v6(){const o=$("v6o"),s=$("v6i").value.trim().toLowerCase();let g=null;
+ if(/^[0-9a-f:]+$/.test(s)&&(s.match(/::/g)||[]).length<2){let a;if(s.includes("::")){const[x,y]=s.split("::"),A=x?x.split(":"):[],B=y?y.split(":"):[];a=A.length+B.length<8?[...A,...Array(8-A.length-B.length).fill("0"),...B]:null}else a=s.split(":");if(a&&a.length==8&&a.every(z=>z&&z.length<=4))g=a.map(z=>z.padStart(4,"0"))}
+ if(!g){o.innerHTML=bad("Not a valid IPv6 address.");return}
+ const s2=g.map(z=>z.replace(/^0+(?=.)/,""));let bs=-1,bl=0;for(let i=0;i<8;){if(s2[i]=="0"){let j=i;while(j<8&&s2[j]=="0")j++;if(j-i>bl){bl=j-i;bs=i}i=j}else i++}
+ const cp=bl>=2?s2.slice(0,bs).join(":")+"::"+s2.slice(bs+bl).join(":"):s2.join(":"),h=parseInt(g[0],16),z=g.every(x=>x=="0000"),lo=g.slice(0,7).every(x=>x=="0000")&&g[7]=="0001",
+ t=z?"Unspecified (::)":lo?"Loopback (::1)":(h&0xffc0)==0xfe80?"Link-local (fe80::/10)":(h&0xfe00)==0xfc00?"Unique local, private (fc00::/7)":(h>>8)==0xff?"Multicast (ff00::/8)":g[0]=="2001"&&g[1]=="0db8"?"Documentation (2001:db8::/32)":(h&0xe000)==0x2000?"Global unicast, public (2000::/3)":"Other or reserved";
+ o.innerHTML=dl([["Expanded",g.join(":")],["Compressed",cp],["Type",t],["Typical LAN prefix","/64: 64 network bits, 64 interface bits"]])}
+$("v6i").oninput=v6;v6();
+// config generator
+const CF=[["vlan","VLAN and access ports",[["vid","VLAN ID","10"],["name","VLAN name","SALES"],["ports","Access ports","fa0/1 - 10"]],v=>`vlan ${v.vid}\n name ${v.name}\n!\ninterface range ${v.ports}\n switchport mode access\n switchport access vlan ${v.vid}\n spanning-tree portfast\n no shutdown`],
+["trunk","Trunk port",[["if","Interface","gi0/1"],["allowed","Allowed VLANs","10,20,30"],["native","Native VLAN","99"]],v=>`interface ${v.if}\n switchport trunk encapsulation dot1q\n switchport mode trunk\n switchport trunk allowed vlan ${v.allowed}\n switchport trunk native vlan ${v.native}\n no shutdown`],
+["roas","Router-on-a-stick",[["if","Physical interface","g0/0"],["vid","VLAN ID","10"],["ip","Gateway IP","192.168.10.1"],["mask","Mask","255.255.255.0"]],v=>`interface ${v.if}\n no shutdown\n!\ninterface ${v.if}.${v.vid}\n encapsulation dot1Q ${v.vid}\n ip address ${v.ip} ${v.mask}`],
+["ssh","SSH remote access",[["host","Hostname","R1"],["dom","Domain","lab.local"],["user","Username","admin"],["pw","Password","ChangeMe!"],["vty","VTY range","0 4"]],v=>`hostname ${v.host}\nip domain-name ${v.dom}\ncrypto key generate rsa modulus 2048\nip ssh version 2\nusername ${v.user} privilege 15 secret ${v.pw}\n!\nline vty ${v.vty}\n login local\n transport input ssh\n exec-timeout 5 0`],
+["dhcp","DHCP pool",[["pool","Pool name","LAN10"],["net","Network","192.168.10.0"],["mask","Mask","255.255.255.0"],["gw","Gateway","192.168.10.1"],["dns","DNS server","8.8.8.8"],["ex1","Exclude from","192.168.10.1"],["ex2","Exclude to","192.168.10.10"]],v=>`ip dhcp excluded-address ${v.ex1} ${v.ex2}\nip dhcp pool ${v.pool}\n network ${v.net} ${v.mask}\n default-router ${v.gw}\n dns-server ${v.dns}`],
+["route","Static route",[["net","Destination","10.0.0.0"],["mask","Mask","255.0.0.0"],["nh","Next hop","192.168.1.2"]],v=>`ip route ${v.net} ${v.mask} ${v.nh}`],
+["acl","Extended ACL",[["n","Number","101"],["act","permit or deny","deny"],["pr","Protocol","tcp"],["src","Source","192.168.10.0"],["sw","Source wildcard","0.0.0.255"],["dst","Destination","any"],["port","Port (eq), optional","23"],["if","Apply on","g0/0"],["dir","Direction","in"]],v=>`access-list ${v.n} ${v.act} ${v.pr} ${v.src} ${v.sw} ${v.dst}${v.port?" eq "+v.port:""}\naccess-list ${v.n} permit ip any any\n!\ninterface ${v.if}\n ip access-group ${v.n} ${v.dir}`]];
+const cs=$("cs");cs.innerHTML=CF.map(c=>`<option value="${c[0]}">${c[1]}</option>`).join("");
+function cfG(){const c=CF.find(x=>x[0]==cs.value),v={};$("cf").querySelectorAll("input").forEach(i=>v[i.dataset.k]=i.value.trim());$("co").textContent=c[3](v)}
+function cfF(){const c=CF.find(x=>x[0]==cs.value);$("cf").innerHTML=c[2].map(f=>`<div><label>${f[1]}</label><input type="text" data-k="${f[0]}" aria-label="${f[1]}" value="${esc(f[2])}" spellcheck="false" autocomplete="off"></div>`).join("");$("cf").querySelectorAll("input").forEach(i=>i.oninput=cfG);cfG()}
+cs.onchange=cfF;cfF();
+$("cc").onclick=async()=>{try{await navigator.clipboard.writeText($("co").textContent);$("cm").textContent="Copied"}catch(e){const r=document.createRange();r.selectNodeContents($("co"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("cm").textContent="Selected: press Ctrl+C"}};
+// searchable tables
+function mkT(ii,oo,rows,hdr,fmt){const f=()=>{const q=$(ii).value.toLowerCase();$(oo).innerHTML="<tr>"+hdr.map(h=>`<th>${h}</th>`).join("")+"</tr>"+rows.filter(r=>r.join(" ").toLowerCase().includes(q)).map(r=>"<tr>"+r.map((c,i)=>`<td${i==1&&oo=="cmt"?' class="m"':""}>${fmt?fmt(c,i):c}</td>`).join("")+"</tr>").join("")};$(ii).oninput=f;f()}
+mkT("cmi","cmt",`User EXEC|enable|Enter privileged EXEC mode
+Privileged|configure terminal|Enter global configuration mode
+Privileged|show running-config|Show the active configuration
+Privileged|show ip interface brief|Interface status and IPs at a glance
+Privileged|show vlan brief|VLANs and their access ports
+Privileged|show interfaces trunk|Trunk ports, allowed and native VLANs
+Privileged|show mac address-table|MAC addresses the switch has learned
+Privileged|show ip route|The routing table
+Privileged|show cdp neighbors|Directly connected Cisco devices
+Privileged|show ip ssh|SSH version and status
+Privileged|copy running-config startup-config|Save the configuration
+Privileged|ping / traceroute|Test reachability and path
+Global config|hostname NAME|Name the device
+Global config|enable secret PASS|Hashed privileged password
+Global config|service password-encryption|Weakly obscure plain passwords (type 7)
+Global config|no ip domain-lookup|Stop DNS lookups on typos
+Global config|vlan 10|Create a VLAN
+Global config|interface g0/0|Enter interface configuration
+Global config|ip route NET MASK NEXTHOP|Static route
+Global config|ip default-gateway IP|Gateway for a Layer 2 switch
+Global config|crypto key generate rsa modulus 2048|Create SSH keys (needs hostname and domain)
+Interface|ip address IP MASK|Set an IPv4 address
+Interface|no shutdown|Enable the interface
+Interface|description TEXT|Label the interface
+Interface|switchport mode access|Make an access port
+Interface|switchport access vlan 10|Put the port in VLAN 10
+Interface|switchport mode trunk|Make a trunk port
+Interface|switchport trunk native vlan 99|Set the untagged VLAN
+Interface|encapsulation dot1Q 10|Subinterface tag (router-on-a-stick)
+Line|login local|Use local usernames
+Line|transport input ssh|Allow only SSH
+Line|exec-timeout 5 0|Log out after 5 idle minutes`.split("\n").map(x=>x.split("|")),["Mode","Command","What it does"]);
+mkT("pti","ptt",`20-21|TCP|FTP|Cleartext
+22|TCP|SSH, SFTP|Encrypted
+23|TCP|Telnet|Cleartext
+25|TCP|SMTP|Cleartext
+53|UDP/TCP|DNS|Cleartext
+67-68|UDP|DHCP|Cleartext
+69|UDP|TFTP|Cleartext
+80|TCP|HTTP|Cleartext
+110|TCP|POP3|Cleartext
+123|UDP|NTP|Cleartext
+143|TCP|IMAP|Cleartext
+161-162|UDP|SNMP v1/v2c|Cleartext
+179|TCP|BGP|Cleartext
+389|TCP/UDP|LDAP|Cleartext
+443|TCP/UDP|HTTPS, QUIC|Encrypted
+445|TCP|SMB|Depends on version
+465|TCP|SMTPS|Encrypted
+500, 4500|UDP|IPsec IKE, NAT-T|Encrypted
+514|UDP|Syslog|Cleartext
+587|TCP|SMTP submission|Usually encrypted
+636|TCP|LDAPS|Encrypted
+993|TCP|IMAPS|Encrypted
+995|TCP|POP3S|Encrypted
+1194|UDP|OpenVPN|Encrypted
+1433|TCP|Microsoft SQL Server|Depends
+3306|TCP|MySQL|Depends
+3389|TCP|RDP|Encrypted
+5060|UDP/TCP|SIP|Cleartext
+5432|TCP|PostgreSQL|Depends
+8080|TCP|HTTP alternate|Cleartext
+51820|UDP|WireGuard|Encrypted`.split("\n").map(x=>x.split("|")),["Port","Protocol","Service","Traffic"],(c,i)=>i==3?`<span class="${c=="Cleartext"?"no":c=="Encrypted"?"ok":""}">${c}</span>`:c);
+// troubleshooting checklist
+const TS=[["Layer 1: Physical",["Cable is seated and the link light is on","Interface is not shut down (no shutdown)","Speed and duplex match on both ends"]],["Layer 2: Switching",["Access port is in the right VLAN (show vlan brief)","Trunk allows the VLAN (show interfaces trunk)","Native VLAN matches on both ends","The MAC address appears in the table"]],["Layer 3: Routing",["Host IP, mask and gateway are correct","The gateway answers a ping","Router has a route to the destination (show ip route)","Subinterface encapsulation matches the VLAN ID"]],["Layer 4: Transport",["No ACL or firewall is blocking the port","The service is listening on the server"]],["Layer 7: Application",["DNS resolves the name","Credentials and app settings are correct","VTY lines allow the transport (transport input ssh)"]]];
+const lg=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function tsD(){let n=0,t=0;$("tsl").innerHTML=TS.map((g,a)=>`<h3>${g[0]}</h3>`+g[1].map((x,b)=>{t++;const k="tk-ts-"+a+"-"+b,c=lg(k)=="1";if(c)n++;return `<label class="ckl" style="font-weight:400;font-size:1rem;margin:0"><input type="checkbox" data-k="${k}"${c?" checked":""}><span>${x}</span></label>`}).join("")).join("");
+ $("tsp").textContent=n+" of "+t+" checked";$("tsb").style.width=(n/t*100)+"%";
+ $("tsl").querySelectorAll("input").forEach(i=>i.onchange=()=>{lg(i.dataset.k,i.checked?"1":"0");tsD()})}
+$("tsr").onclick=()=>{TS.forEach((g,a)=>g[1].forEach((x,b)=>lg("tk-ts-"+a+"-"+b,"0")));tsD()};tsD();
+// quiz
+const QZ=[["How many usable hosts does a /27 have?","30",["32","62","28"],"2^5 = 32 addresses, minus network and broadcast."],["Which subnet mask is valid?","255.255.255.192",["255.255.255.100","255.255.0.255","255.0.255.0"],"A mask is a run of 1s then 0s, with no gaps."],["Which address is private?","172.31.4.9",["172.32.0.1","11.0.0.1","192.169.1.1"],"Private 172 space is 172.16.0.0 to 172.31.255.255."],["What is the network address of 10.1.1.200/26?","10.1.1.192",["10.1.1.128","10.1.1.200","10.1.1.64"],"Block size 64: the block containing 200 starts at 192."],["Which class is 150.10.1.1?","B",["A","C","D"],"A first octet of 128 to 191 means class B."],["How many bytes does an 802.1Q tag add?","4",["2","6","8"],"TPID is 2 bytes and TCI is 2 bytes."],["Router-on-a-stick connects VLANs using...","One trunk link with subinterfaces",["One cable per VLAN","A hub","Port security"],"Each subinterface carries one VLAN via encapsulation dot1Q."],["Which protocol sends passwords in cleartext?","Telnet",["SSH","HTTPS","IPsec"],"Telnet has no encryption, so use SSH."],["In VLSM, which network is allocated first?","The largest",["The smallest","Any, order does not matter","The WAN link"],"Largest first keeps blocks aligned and avoids overlap."],["Which port does SSH use by default?","22",["23","443","3389"],"23 is Telnet, 443 is HTTPS, 3389 is RDP."],["A /30 has how many usable hosts?","2",["4","1","6"],"4 addresses minus network and broadcast."]];
+let qa={};
+function qsc(){$("qsc").textContent=`Score: ${Object.values(qa).filter(Boolean).length} of ${QZ.length} (${Object.keys(qa).length} answered)`}
+function qz(){const o=$("qzl");qa={};
+ o.innerHTML=QZ.map((q,i)=>`<div class="box"><b>${i+1}. ${q[0]}</b>`+[[q[1],1],...q[2].map(x=>[x,0])].sort(()=>Math.random()-.5).map(x=>`<button type="button" class="btn opt" data-c="${x[1]}" data-q="${i}">${x[0]}</button>`).join("")+`<p class="sub" id="qe${i}"></p></div>`).join("");qsc();
+ o.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=b.dataset.q;if(qa[i]!==undefined)return;qa[i]=b.dataset.c=="1";
+  o.querySelectorAll(`[data-q="${i}"]`).forEach(x=>{if(x.dataset.c=="1")x.classList.add("good");else if(x===b)x.classList.add("badc")});
+  $("qe"+i).textContent=(qa[i]?"Correct. ":"Not quite. ")+QZ[i][3];qsc()})}
+$("qrs").onclick=qz;qz();
+vList();update();show((location.hash||"").slice(1));
+</script>
+</body>
+</html>
